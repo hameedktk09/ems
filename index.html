@@ -97,7 +97,17 @@ body {
 .view-section { flex: 1; display: flex; flex-direction: column; overflow-y: auto; min-height: 0; }
 .hidden { display: none !important; }
 .controls { padding: 10px 22px 12px; background: #f8fafc; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-.controls-grid { display: grid; grid-template-columns: 1fr 1.25fr 1.45fr; gap: 18px; align-items: start; }
+.controls-grid { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.dd-bar { display: flex; flex-wrap: wrap; gap: 8px; } .dd-search { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.dd { position: relative; } .dd-btn { min-width: 150px; white-space: nowrap; }
+.dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 14px 30px rgba(15,23,42,.25); padding: 5px; z-index: 600; flex-direction: column; gap: 2px; }
+.dd.open .dd-menu { display: flex; } .dd-up .dd-menu { top: auto; bottom: calc(100% + 4px); }
+.dd-menu hr { border: 0; border-top: 1px solid #e2e8f0; margin: 3px 0; }
+.dd-item { --c: var(--primary); text-align: left; border: 0; background: transparent; padding: 8px 12px; border-radius: 7px; font: 600 12px 'Inter', sans-serif; color: #1e293b; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.dd-item i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; } .dd-item:hover, .dd-item.active { background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); }
+.btn-guest { background: #7c3aed; color: #fff; border: none; font-weight: 700; }
+#regModalQR { animation: qrReveal .7s ease both; transform-origin: top; } @keyframes qrReveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@media (max-width: 1000px) { .dd-search { grid-template-columns: 1fr; } }
 .ctl-label { font-size: 10px; font-weight: 800; color: var(--gray); letter-spacing: .6px; text-transform: uppercase; }
 .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
 .dual-guest-group { display: flex; margin-top: 6px; height: 36px; }
@@ -593,51 +603,37 @@ body.public-mode .header-actions, body.public-mode .admin-only { display: none !
     <div id="cmsView" class="view-section">
         <div class="controls">
             <div class="controls-grid">
-                <div>
-                    <div class="ctl-label">Role Filters</div>
-                    <div class="btn-pair">
-                        <button class="btn btn-nav" data-filter="All" onclick="filterRole('All')">All Attendees</button>
-                        <button class="btn btn-nav" data-filter="Participant" onclick="filterRole('Participant')">Participants</button>
-                        <button class="btn btn-nav" data-filter="Organiser" onclick="filterRole('Organiser')">Organisers</button>
-                        <button class="btn btn-nav" data-filter="Speaker" onclick="filterRole('Speaker')">Speakers</button>
-                    </div>
+                <div class="dd-bar">
+                    <div class="dd"><button class="btn btn-nav dd-btn" onclick="ddToggle(this)"><span id="ddAttLbl">👥 All Attendees</span> ▾</button>
+                        <div class="dd-menu">
+                            <button class="dd-item" data-filter="All" onclick="ddClose();filterRole('All')">All Attendees</button>
+                            <button class="dd-item" data-filter="Participant" onclick="ddClose();filterRole('Participant')">Participants</button>
+                            <button class="dd-item" data-filter="Speaker" onclick="ddClose();filterRole('Speaker')">Speakers</button>
+                            <button class="dd-item" data-filter="Organiser" onclick="ddClose();filterRole('Organiser')">Organisers</button>
+                        </div></div>
+                    <div class="dd"><button class="btn btn-guest dd-btn" onclick="ddToggle(this)">👤 Guest List ▾</button>
+                        <div class="dd-menu">
+                            <button class="dd-item" data-filter="Guest" onclick="ddClose();filterRole('Guest')">Show all guests</button><hr>
+                            <button class="dd-item" style="--c:#b91c1c" onclick="ddClose();quickAddGuest('VIP Guest','Guest')"><i></i>VIP</button><button class="dd-item" style="--c:#7c3aed" onclick="ddClose();quickAddGuest('Board Member','Guest')"><i></i>Board/Govt</button><button class="dd-item" style="--c:#1d4ed8" onclick="ddClose();quickAddGuest('Chancellor/Dean','Guest')"><i></i>Chancellor/Dean</button><button class="dd-item" style="--c:#0e7490" onclick="ddClose();quickAddGuest('Director/HoD','Guest')"><i></i>Director/HoD</button><button class="dd-item" style="--c:#d97706" onclick="ddClose();quickAddGuest('Faculty/Staff','Staff')"><i></i>Staff</button><button class="dd-item" style="--c:#16a34a" onclick="ddClose();quickAddGuest('Student/Delegate','Student')"><i></i>Student</button><button class="dd-item" style="--c:#db2777" onclick="ddClose();quickAddGuest('Press/Media','Guest')"><i></i>Media</button><button class="dd-item" style="--c:#475569" onclick="ddClose();customGuest()"><i></i>Custom…</button>
+                        </div></div>
+                    <div class="dd"><button class="btn btn-sync dd-btn" id="syncBtn" onclick="ddToggle(this)">🔄 Fetching Tools ▾</button>
+                        <div class="dd-menu">
+                            <button class="dd-item" onclick="ddClose();syncAllSources(false)">🔄 Fetch live URLs</button>
+                            <button class="dd-item" onclick="ddClose();$('uploadFiles').click()">⬆️ Upload CSV / XLSX</button>
+                        </div></div>
+                    <input type="file" id="uploadFiles" style="display:none" accept=".csv,.xlsx,.xls" multiple onchange="handleFileUpload(this)">
+                    <div class="dd"><button class="btn btn-preQR dd-btn" onclick="ddToggle(this)">📱 QR Codes ▾</button>
+                        <div class="dd-menu">
+                            <button class="dd-item" onclick="ddClose();showGradientQR('PRE-REG')">📱 Pre-Reg QR</button>
+                            <button class="dd-item" onclick="ddClose();showGradientQR('ON-SITE')">📱 On-Site QR</button>
+                            <button class="dd-item" onclick="ddClose();checkinQrPop()">📲 Check-In QR</button>
+                            <button class="dd-item" onclick="ddClose();showGradientQR('FEEDBACK')">💬 Feedback QR</button>
+                        </div></div>
                 </div>
 
-                <div>
-                    <div class="ctl-label">Live Data Sync & Guest Management</div>
-                    <div class="btn-pair">
-                        <button class="btn btn-sync" id="syncBtn" onclick="syncAllSources(false)">🔄 Fetch Live URLs</button>
-                        <button class="btn" onclick="$('uploadFiles').click()">⬆️ Upload CSV/XLSX</button>
-                        <input type="file" id="uploadFiles" style="display:none" accept=".csv,.xlsx,.xls" multiple onchange="handleFileUpload(this)">
-                    </div>
-                    <div class="dual-guest-group">
-                        <button class="btn-guest-main" onclick="filterRole('Guest')">👤 Guest List</button>
-                        <button class="btn-guest-arrow" onclick="toggleGuestPanel()">▼ Quick Add</button>
-                    </div>
-                    <div id="guestPanel" class="guest-grid">
-                        <button class="btn-mini" style="--c:#b91c1c" title="Minister / invited Chief Guest" onclick="quickAddGuest('VIP Guest','Guest')">VIP</button>
-                        <button class="btn-mini" style="--c:#7c3aed" title="Board / Governor" onclick="quickAddGuest('Board Member','Guest')">Board/Gov</button>
-                        <button class="btn-mini" style="--c:#1d4ed8" title="Chancellor / Dean" onclick="quickAddGuest('Chancellor/Dean','Guest')">Chancellor/Dean</button>
-                        <button class="btn-mini" style="--c:#0e7490" title="Director / Head of Department" onclick="quickAddGuest('Director/HoD','Guest')">Director/HoD</button>
-                        <button class="btn-mini" style="--c:#d97706" title="Faculty / Staff" onclick="quickAddGuest('Faculty/Staff','Staff')">Staff</button>
-                        <button class="btn-mini" style="--c:#16a34a" title="Student / Delegate" onclick="quickAddGuest('Student/Delegate','Student')">Student</button>
-                        <button class="btn-mini" style="--c:#db2777" title="Press / Media" onclick="quickAddGuest('Press/Media','Guest')">Media</button>
-                        <button class="btn-mini" style="--c:#475569" title="Add a custom guest" onclick="customGuest()">+ Custom</button>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="ctl-label">Search & Live Registration QR</div>
-                    <div style="display:grid; grid-template-columns:135px 1fr; gap:8px; margin-top:5px;">
-                        <div style="display:flex; flex-direction:column; gap:6px;">
-                            <button class="btn btn-preQR" onclick="showGradientQR('PRE-REG')">📱 Pre-Reg QR</button>
-                            <button class="btn btn-onQR" onclick="showGradientQR('ON-SITE')">📱 On-Site QR</button>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:6px;">
-                            <input type="text" id="searchBox" placeholder="🔍 Search name, email, institute, country…" oninput="handleSearch()">
-                            <select id="combinedDropdown"><option value="">No records loaded yet...</option></select>
-                        </div>
-                    </div>
+                <div class="dd-search">
+                    <input type="text" id="searchBox" placeholder="🔍 Search name, email, institute, country…" oninput="handleSearch()">
+                    <select id="combinedDropdown"><option value="">No records loaded yet...</option></select>
                 </div>
             </div>
         </div>
@@ -679,14 +675,12 @@ body.public-mode .header-actions, body.public-mode .admin-only { display: none !
                         <div class="info-item"><b>Contact Number</b><div id="valContact">-</div></div>
                         <div class="info-item span2"><b>Email</b><div id="valEmail">-</div></div>
 
-                        <div class="action-grid">
-                            <div class="report-feedback-col">
-                                <button class="btn btn-dark" onclick="openReports()">📄 Report</button>
-                                <!-- Feedback sits directly under Report -->
-                                <button class="btn btn-feedback" onclick="showGradientQR('FEEDBACK')">💬 Feedback</button>
-                            </div>
-                            <button class="btn btn-nav" style="font-size:12.5px;" onclick="switchView('certs')">🎓 Open E-Certs Portal</button>
-                        </div>
+                        <div class="action-grid"><div class="dd dd-up" style="grid-column:span 2"><button class="btn btn-dark dd-btn" style="width:100%" onclick="ddToggle(this)">📄 Reports ▾</button>
+                            <div class="dd-menu">
+                                <button class="dd-item" onclick="ddClose();openReports()">📄 Report</button>
+                                <button class="dd-item" onclick="ddClose();showGradientQR('FEEDBACK')">💬 Feedback</button>
+                                <button class="dd-item" onclick="ddClose();switchView('certs')">🎓 Open E-Certs Portal</button>
+                            </div></div></div>
                     </div>
                 </div>
 
@@ -964,7 +958,7 @@ const brandLogo = () => `<span class="brand-spin">${VENDOR.logo ? `<img src="${S
 function hrkFootnoteHtml(size) {
     const year = new Date().getFullYear(), logo = VENDOR.logo ? String(VENDOR.logo).replace(/"/g, "&quot;") : "";
     return `<div class="hrk-footer ${size || ""}"><span class="hrk-footer-row"><span>Copyright © <a class="hrk-footer-link" href="mailto:${esc(VENDOR.authorEmail)}" title="Email ${esc(VENDOR.authorEmail)}">${esc(VENDOR.author)}</a> ${year}</span>`
-        + `<span class="hrk-logo-group">${logo ? `<span class="hrk-mini-logo" tabindex="0" aria-label="HRK Personal Logo"><img src="${logo}" alt="HRK"></span>` : ""}${VENDOR.url ? `<span class="hrk-url-wrap">[ <a class="hrk-footer-link" href="${esc(VENDOR.url)}" target="_blank" rel="noopener noreferrer">${esc(VENDOR.url)}</a> ]</span>` : ""}</span></span>`
+        + `<span class="hrk-logo-group">${logo ? `<span class="hrk-mini-logo" tabindex="0" aria-label="HRK Personal Logo"><img src="${logo}" alt="HRK"></span>` : ""}${VENDOR.url ? `<span class="hrk-url-wrap">(<a class="hrk-footer-link" href="${esc(VENDOR.url)}" target="_blank" rel="noopener noreferrer">${esc(VENDOR.url)}</a>)</span>` : ""}</span></span>`
         + (VENDOR.version ? `<span class="hrk-version">${esc(VENDOR.version)}</span>` : "") + `</div>`;
 }
 (function hrkZoomPortal() {                                              // hover / focus zoom preview, drawn on the page itself so nothing clips it
@@ -978,7 +972,7 @@ function hrkFootnoteHtml(size) {
     document.addEventListener("focusout", hide); addEventListener("scroll", place, true); addEventListener("resize", place);
 })();
 const brandOn = () => eventConfig.liveBrand !== false;
-const brandUrl = () => VENDOR.url ? `<span class="brand-url">[ <a href="${VENDOR.url}" target="_blank" rel="noopener">${VENDOR.url}</a> ]</span>` : "";
+const brandUrl = () => VENDOR.url ? `<span class="brand-url">(<a href="${VENDOR.url}" target="_blank" rel="noopener">${VENDOR.url}</a>)</span>` : "";
 /* a logo file placed next to index.html (HRK-logo.png, logo.png …) is picked up automatically */
 async function autoFindVendorLogo() {
     if (location.protocol === "file:") return;
@@ -1452,6 +1446,10 @@ setInterval(() => { try { if (eventConfig && $("statsOverlay").style.display ===
 
 /* ============================ attendees UI ============================ */
 function refreshUI() { renderDropdown(); updateStats(); updateBadge(); if (currentId) selectUser(currentId); if (!$("certView").classList.contains("hidden")) refreshCertCounts(); }
+function ddClose() { document.querySelectorAll(".dd.open").forEach(d => d.classList.remove("open")); }
+function ddToggle(b) { const d = b.closest(".dd"), was = d.classList.contains("open"); ddClose(); if (!was) d.classList.add("open"); }
+document.addEventListener("click", e => { if (!e.target.closest(".dd")) ddClose(); });
+function checkinQrPop() { const c = $("qrCurtain"); if (c) c.classList.remove("open"); toggleCheckinQr(); }
 function toggleGuestPanel() { const p = $("guestPanel"); p.style.display = p.style.display === "grid" ? "none" : "grid"; }
 function addManual(name, role, institute) {
     if (attendees.length >= currentPlan().attendees) return planLock(`Your plan allows ${currentPlan().attendees} attendees.`);
@@ -1503,6 +1501,7 @@ function renderDropdown() {
 function filterRole(role) {
     currentFilter = role;
     document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === role));
+    const L = { All: "👥 All Attendees", Participant: "👥 Participants", Speaker: "👥 Speakers", Organiser: "👥 Organisers", Guest: "👥 Guests" }; if ($("ddAttLbl")) $("ddAttLbl").textContent = L[role] || "👥 " + role;
     renderDropdown();
 }
 function handleSearch() { renderDropdown(); const l = visibleList(); if ($("searchBox").value.trim() && l.length) selectUser(l[0].id); }
