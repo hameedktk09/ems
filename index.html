@@ -143,7 +143,7 @@ body {
 .btn-mini { --c: var(--primary); padding: 7px 2px; font: 700 10px 'Inter', sans-serif; background: color-mix(in srgb, var(--c) 10%, #fff); color: var(--c); border: 1.5px solid var(--c); border-radius: 6px; cursor: pointer; }
 .btn-mini:hover { background: var(--c); color: #fff; }
 
-.main-content { flex: 1; display: grid; grid-template-columns: 1.4fr .6fr; gap: 14px; padding: 14px 22px; }
+.main-content { flex: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; padding: 14px 22px; }
 .panel { background: #fff; padding: 16px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(15,23,42,.04); display: flex; flex-direction: column; }
 .display-name { color: var(--primary); font-weight: 800; font-size: 1.45rem; border: 1px solid var(--line); background: #f8fafc; border-radius: 9px; padding: 5px 16px; min-width: 300px; display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
 .qr-frame { width: 250px; height: 250px; padding: 10px; border: 2px solid var(--primary); border-radius: 14px; background: #fff; position: relative; overflow: hidden; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
@@ -744,6 +744,58 @@ input:disabled, select:disabled { background: #f1f5f9; color: #94a3b8; cursor: n
 #settingsModal .field-row > div[style*="display:flex"] > .btn { flex: 0 0 auto; width: auto; }
 .btn-success[style*="width:100%"], .btn[style*="width:100%"] { width: auto !important; min-width: 0; padding-left: 22px; padding-right: 22px; }
 .btn[style*="flex:1"] { flex: 0 0 auto !important; }
+
+/* ---- Dashboard fits one screen; dashboard-only header trimmed ---- */
+body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { display: none !important; }
+.plan-banner .status-indicator { flex: 0 0 auto; padding: 3px 12px; background: #fff; }
+.dd-right .dd-menu { left: auto; right: 0; }
+.dd-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; }
+.dd-search .dd-btn { white-space: nowrap; }
+
+/* ---- Compact one-row footer + tighter chrome so the dashboard fits one screen (desktop) ---- */
+@media (min-width: 701px) {
+  .site-footer { padding: 6px 20px; }
+  .site-footer-in > .sf-cols { display: flex; align-items: center; gap: 6px 22px; flex-wrap: wrap; }
+  .sf-cols > section:first-child p, .sf-cols > section:nth-child(3), .sf-rule { display: none; }
+  .sf-cols > section h2 { display: none; }
+  .sf-cols > section ul { flex-wrap: nowrap; }
+  .site-footer-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .sf-copy { white-space: nowrap; }
+  .header { padding-top: 8px !important; padding-bottom: 8px !important; }
+  .kpi-strip { padding-top: 6px !important; padding-bottom: 6px !important; }
+  .controls { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+
+@media (min-width: 701px) and (max-height: 820px) {
+  .header .header-sub, .header p { display: none; }
+  .header h1 { font-size: 22px !important; }
+  .header .logo-box, .header #logoPlaceholder { transform: scale(.8); transform-origin: left center; }
+  .kpi { padding-top: 4px !important; padding-bottom: 4px !important; }
+  .kpi > span { font-size: 22px !important; line-height: 1.1 !important; }
+  .qr-frame { width: 190px !important; height: 190px !important; min-width: 0 !important; }
+  .info-item { padding: 3px 12px !important; } .info-grid { gap: 6px !important; }
+  .panel { padding: 12px 16px !important; }
+  .activity { margin-top: 2px !important; } .activity h5 { margin: 4px 0 !important; } #activityList { overflow: visible; }
+  .qr-frame { width: 150px !important; height: 150px !important; } .act-item { padding-top: 3px !important; padding-bottom: 3px !important; }
+  .header h1 { font-size: 20px !important; }
+  .site-footer { padding: 4px 20px; }
+  #dynamicFooter { padding-top: 2px; padding-bottom: 2px; }
+}
+
+.brand-mini img { height: 34px; width: auto; border-radius: 6px; display: block; } .brand-mini:empty { display: none; }
+.btn.wa-mini { background: #14884a; color: #fff; }
+.wa-dlg { z-index: 100000 !important; }
+
+#planBanner { flex-wrap: wrap; row-gap: 6px; }
+.plan-banner .status-indicator { max-width: 100%; }
+@media (max-width: 700px) { #planBanner { padding-left: 12px; padding-right: 12px; } #planBanner .status-indicator { margin-left: 0 !important; } #statusText { white-space: normal; } }
+
+#dynamicFooter { display: none !important; }
+.site-footer-in { position: relative; }
+.sf-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; }
+.sf-mid { z-index: 30; } .sf-mid .brand-spin { width: 34px; height: 34px; cursor: zoom-in; transform-origin: 50% 100%; } .sf-mid .brand-spin:hover { transform: scale(3.6); }
+.sf-copy a { color: #93c5fd; }
+@media (max-width: 700px) { .sf-mid { position: static; transform: none; margin: 6px 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -866,6 +918,11 @@ input:disabled, select:disabled { background: #f1f5f9; color: #94a3b8; cursor: n
                 <div class="dd-search">
                     <input type="text" id="searchBox" placeholder="🔍 Search name, email, institute, country…" oninput="handleSearch()">
                     <select id="combinedDropdown"><option value="">No records loaded yet...</option></select>
+                    <div class="dd dd-right"><button class="btn btn-dark dd-btn" style="width:100%;min-width:0" onclick="ddToggle(this)">📄 Reports ▾</button>
+                            <div class="dd-menu">
+                                <button class="dd-item" onclick="ddClose();openReports()">📄 Report</button>
+                                <button class="dd-item" onclick="ddClose();switchView('certs')">🎓 Open E-Certs Portal</button>
+                            </div></div>
                 </div>
             </div>
         </div>
@@ -907,12 +964,7 @@ input:disabled, select:disabled { background: #f1f5f9; color: #94a3b8; cursor: n
                         <div class="info-item"><b>Contact Number</b><div id="valContact">-</div></div>
                         <div class="info-item span2"><b>Email</b><div id="valEmail">-</div></div>
 
-                        <div class="action-grid"><div class="dd dd-up"><button class="btn btn-dark dd-btn" style="width:100%;min-width:0" onclick="ddToggle(this)">📄 Reports ▾</button>
-                            <div class="dd-menu">
-                                <button class="dd-item" onclick="ddClose();openReports()">📄 Report</button>
-                                <button class="dd-item" onclick="ddClose();switchView('certs')">🎓 Open E-Certs Portal</button>
-                            </div></div>
-                            <button class="btn btn-sync" onclick="showFullscreenStats()">📊 Full Screen Analytics</button>
+                        <div class="action-grid">
                             <button class="btn" style="background:var(--secondary);color:#fff;" onclick="openPublicDisplay()" title="Audience screen: shows only Live Event Analytics">📺 Public Display</button></div>
                     </div>
                 </div>
@@ -964,7 +1016,7 @@ input:disabled, select:disabled { background: #f1f5f9; color: #94a3b8; cursor: n
 </div></div>
     <div class="site-footer" id="siteFooter" role="contentinfo"><div class="site-footer-in">
         <div class="sf-cols">
-            <section><div class="sf-brand"><span id="sfLogo"></span><b>HRKedu</b></div><p>Event management and e-certificate tools for academic and professional events.</p></section>
+            <section><div class="sf-brand"><b>HRKedu</b></div><p>Event management and e-certificate tools for academic and professional events.</p></section>
             <section><h2>Contact</h2><ul>
                 <li><a id="sfMail" href="mailto:contact@hrkedu.com">contact@hrkedu.com</a></li>
                 <li><a class="sf-wa-btn" id="sfWa" href="https://wa.me/96878243835" target="_blank" rel="noopener">Chat on WhatsApp</a></li>
@@ -972,7 +1024,8 @@ input:disabled, select:disabled { background: #f1f5f9; color: #94a3b8; cursor: n
             <section><h2>Help</h2><p>Questions? Message us on WhatsApp or send an email.</p></section>
         </div>
         <hr class="sf-rule">
-        <div class="sf-copy" id="sfCopy">© 2026 HURehman. All rights reserved.</div>
+        <span class="sf-mid" id="sfLogo"></span>
+        <div class="sf-copy" id="sfCopy">© 2026 <a href="mailto:contact@hrkedu.com">HURehman</a>. All rights reserved.</div>
     </div></div>
 </div>
 
@@ -1425,6 +1478,7 @@ function setupAutoSync() {
 function switchView(view) {
     const certs = view === "certs";
     $("cmsView").classList.toggle("hidden", certs); $("certView").classList.toggle("hidden", !certs);
+    document.body.classList.toggle("v-certs", certs);
     $("tabCms").classList.toggle("active", !certs); if ($("tabCerts")) $("tabCerts").classList.toggle("active", certs);
     if (certs) prepareCertificatePortal();
 }
@@ -1541,7 +1595,7 @@ async function loadSource(src) {
                 const recs = rowsToRecords(rows);
                 recs.forEach(r => mergeRecord(r, src));
                 return { state: "ok", n: recs.length, via: "URL" };
-            } catch (e) { lastErr = (e && e.message && e.message !== "Failed to fetch") ? e.message : "Could not reach the link (private sheet, wrong URL, or blocked by the browser)"; }
+            } catch (e) { lastErr = (e && e.message && e.message !== "Failed to fetch") ? e.message : "Could not reach the link. Google answered with a sign-in page or was blocked. Try: Share → Anyone with the link (Viewer) — outside your organisation — or File → Share → Publish to web → CSV and paste that link. Also check the link is a Google Sheet (not an uploaded .xlsx) and pause ad-blockers."; }
         }
     }
     if (src.fallback && src.fallback.length) {
@@ -1641,14 +1695,16 @@ function initCharts() {
         plugins: [{ id: "barValues", afterDatasetsDraw(ch) { const x = ch.ctx; x.save(); x.font = `bold ${size + 1}px Inter, sans-serif`; x.textAlign = "center"; x.fillStyle = "#334155";
             const top = {}; ch.data.datasets.forEach((d, i) => ch.getDatasetMeta(i).data.forEach((bar, j) => { const h = Math.abs(bar.base - bar.y); if (d.data[j] > 0) { top[j] = Math.min(top[j] == null ? 1e9 : top[j], bar.y); if (h >= size + 6) { x.fillStyle = "#fff"; x.fillText(d.data[j], bar.x, bar.y + h / 2 + size / 3); } } }));
             x.fillStyle = "#334155"; CATS.forEach((c, j) => { const t = ch.data.datasets[0].data[j] + ch.data.datasets[1].data[j]; if (t > 0) x.fillText(t, ch.getDatasetMeta(0).data[j].x, top[j] - 5); }); x.restore(); } }],
-        options: { maintainAspectRatio: false, layout: { padding: { top: 18 } }, plugins: { legend: { display: false } }, datasets: { bar: { categoryPercentage: .82, barPercentage: .92 } },
+        options: { maintainAspectRatio: false, onResize: c => { if (!c._flat && c.height > 0) { c._flat = true; try { c.reset(); c.update("none"); c.reset(); c.draw(); } catch (_) {} setTimeout(() => { try { c.update(); } catch (_) {} }, 80); } }, layout: { padding: { top: 18 } }, plugins: { legend: { display: false } }, datasets: { bar: { categoryPercentage: .82, barPercentage: .92 } },
+            animations: { x: { duration: 0 }, base: { duration: 0 }, width: { duration: 0 } },   /* bars never slide in sideways — only grow upward */
             animation: { duration: 1100, easing: "easeOutCubic", delay: ctx => (ctx.type === "data" && ctx.mode === "default") ? ctx.dataIndex * 80 : 0 },   // bars rise from the x-axis, one after another
             scales: { y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, x: { stacked: true, grid: { display: false }, ticks: { font: { size, weight: "bold" } } } } }
     });
     myChart = mk("statChart", 10); fsChart = mk("fsStatChart", 13);
+    [myChart, fsChart].forEach(c => { try { c.resize(); c.reset(); c.update("none"); } catch (_) {} });   // start every bar flat on the x-axis (not at the top-left corner)
     tlChart = new Chart($("fsTimeline").getContext("2d"), { type: "line",
         data: { labels: [], datasets: [{ label: "Cumulative check-ins", data: [], borderColor: "#0b7285", backgroundColor: "rgba(11,114,133,.12)", fill: true, tension: .25, pointRadius: 3, pointBackgroundColor: "#0b7285", borderWidth: 3 }] },
-        options: { maintainAspectRatio: false, layout: { padding: { right: 14, top: 8 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "People checked in" } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } } } });
+        options: { maintainAspectRatio: false, animation: { duration: 1500, easing: "easeOutCubic" }, onResize: c => { if (!c._flat && c.height > 0) { c._flat = true; try { c.reset(); c.update("none"); c.reset(); c.draw(); } catch (_) {} setTimeout(() => { try { c.update(); } catch (_) {} }, 80); } }, layout: { padding: { right: 14, top: 8 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "People checked in" } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } } } });
 }
 function updateStats() {
     const st = CATS.map(c => { const g = attendees.filter(c.test), p = g.filter(isPresent).length; return { ...c, total: g.length, present: p, pending: g.length - p }; });
@@ -1658,6 +1714,7 @@ function updateStats() {
     $("sidebarStatsList").innerHTML = st.map(s => `<p><span>${s.side}:</span><span><b>${s.total}</b>${s.pending && s.total ? ` <span class="pend">(Pending: ${s.pending})</span>` : ""}</span></p>`).join("")
         + `<hr style="border:0;border-top:1px solid var(--line);margin:6px 0;"><p><span>Total Check-ins:</span><b style="color:var(--success)">${totalIn}</b></p>`;
     [myChart, fsChart].forEach(c => { if (!c) return; c.data.datasets[0].data = st.map(s => s.present); c.data.datasets[1].data = st.map(s => s.pending); c.update(); });
+    if (LIVE && !window._liveRose && attendees.length && $("statsOverlay").style.display === "flex") { window._liveRose = true; riseBars(fsChart); }   // Public Display: first real data grows up from the x-axis
     const set = (id, v) => $(id).textContent = v;
     set("fsPreReg", st[0].total); set("fsCheckIn", totalIn); set("fsOnsite", st[1].total); set("fsGuestStat", st[2].total);
     set("fsStaffStat", st[3].total); set("fsStudentStat", st[4].total); set("fsSpeakerStat", st[5].total); set("fsOrgStat", st[6].total);
@@ -2359,7 +2416,7 @@ async function resetToDefaults() {
 /* ============================ fullscreen, stats overlay, program flow ============================ */
 function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
 function riseBars(c) { if (!c) return; try { c.resize(); c.reset(); c.update(); } catch (_) {} }                // restart the grow-from-the-axis animation
-function showFullscreenStats() { $("statsOverlay").style.display = "flex"; updateStats(); if (tlChart) tlChart.resize(); riseBars(fsChart); }
+function showFullscreenStats() { $("statsOverlay").style.display = "flex"; updateStats(); if (tlChart) { tlChart.resize(); } riseBars(fsChart); riseBars(tlChart); }
 /* the link carries the display settings too (sources, title, colours, pass-key hash), so a laptop that has never seen your Setup still shows real data, even without event-config.json */
 function liveLinkCfg() {                                               // short form: sheet IDs only, defaults left out
     const c = eventConfig, o = { v: 2 }, def = DEFAULT_PROFILE;
@@ -2498,7 +2555,9 @@ function renderPlanUI() {
     else if (finite && (n >= cap || syncDropped > 0)) { warn = true; html = `<b>Attendee limit reached (${n}/${cap}).</b> ${syncDropped ? syncDropped + " registration(s) are hidden. " : ""}Upgrade to see everyone. ${meter}<button class="btn btn-primary" onclick="openPlans()">Upgrade</button>`; }
     else if (!p.licensed) { html = `<b>Starter plan</b> · ${n}/${cap} attendees · ${p.sources} data source · certificates carry a small watermark ${meter}<button class="btn btn-sync" onclick="openPlans()">See plans</button>`; }
     else if (finite && n >= cap * 0.9) { warn = true; html = `<b>${n}/${cap} attendees used</b> on your ${esc(p.name)} plan — upgrade your plan before the event.${meter}<button class="btn btn-primary" onclick="openPlans()">Add-ons</button>`; }
-    const b = $("planBanner"); b.classList.toggle("hidden", !html); b.classList.toggle("warn", warn); b.innerHTML = html;
+    if (!html) html = `<b>${esc(p.name)} plan</b> · ${n}${finite ? "/" + cap : ""} attendees${p.licensed && p.until ? " · valid until " + fmtDate(p.until) : ""}`;
+    const b = $("planBanner"), pill = $("statusPill"); b.classList.remove("hidden"); b.classList.toggle("warn", warn); b.innerHTML = html;
+    if (pill) { b.appendChild(pill); pill.style.marginLeft = b.querySelector(".btn") ? "0" : "auto"; }
     const f = $("dynamicFooter"); const old = f.querySelector(".pwr"); if (old) old.remove();
     if (VENDOR.name && !p.whiteLabel) f.insertAdjacentHTML("beforeend", ` · <span class="pwr">Powered by ${esc(VENDOR.name)}</span>`);
 }
@@ -2523,9 +2582,9 @@ function renderPlans() {
     const cur = currentPlan(), L = parseLicense(eventConfig.license);
     const status = cur.licensed ? `<span class="ok">✓ Active: ${esc(cur.name)} · valid until ${fmtDate(cur.until)}</span>` : L.ok && L.expired ? `<span class="bad">× That license expired on ${fmtDate(L.until)}.</span>` : '<span style="color:var(--gray)">No license — running on the free Starter plan.</span>';
     $("plansBody").innerHTML = `
-        <div class="plans-head"><div><h2 style="margin:0; color:var(--primary);">💎 Plans & Pricing</h2>
-            <div class="hint">Prices in ${planCurrency}${planCurrency === "OMR" ? " (≈ USD at 1 OMR = 2.60)" : ""} · taxes may apply · no hidden per-attendee fees.</div></div>
-            <div style="display:flex; gap:10px; align-items:center;"><div class="seg"><button class="${planCurrency === "OMR" ? "on" : ""}" onclick="setCurrency('OMR')">OMR</button><button class="${planCurrency === "USD" ? "on" : ""}" onclick="setCurrency('USD')">USD</button></div>
+        <div class="plans-head"><div style="display:flex;align-items:center;gap:12px;"><span class="brand-mini">${brandLogo()}</span><div><h2 style="margin:0; color:var(--primary);">💎 Plans & Pricing</h2>
+            <div class="hint">Prices in ${planCurrency}${planCurrency === "OMR" ? " (≈ USD at 1 OMR = 2.60)" : ""} · taxes may apply · no hidden per-attendee fees.</div></div></div>
+            <div style="display:flex; gap:10px; align-items:center;"><button class="btn wa-mini" onclick="waChat('Hello HRKedu, I have a question about the EMS plans')">💬 WhatsApp</button><div class="seg"><button class="${planCurrency === "OMR" ? "on" : ""}" onclick="setCurrency('OMR')">OMR</button><button class="${planCurrency === "USD" ? "on" : ""}" onclick="setCurrency('USD')">USD</button></div>
             <button class="btn btn-danger" onclick="closePlans()">✖</button></div></div>
         <label class="ret-deal"><input type="checkbox" ${planReturning ? "checked" : ""} onchange="setReturning(this.checked)"><span>🤝 <b>Returning client? Get ${RETURNING_OFF}% off</b> any paid plan — tick this box, then press “Get”. We confirm your earlier booking before activating.</span></label>
         <div class="plan-grid">${["free", "day", "event"].map(id => planCard(id, cur)).join("")}</div>
@@ -2544,7 +2603,7 @@ function eventBlurb() { return `for “${eventConfig.eventTitle || "my event"}�
 function salesDialog(subject, body, meta) {
     if (!VENDOR.email) return toast("Sales e-mail not set up yet — the seller fills in VENDOR.email at the top of the script.", "err", 8000);
     window._sales = { subject, body, ...(meta || {}) };
-    cloudModal(`<div class="cm-head"><h2>Request this plan</h2><button class="btn btn-danger" onclick="cloudClose()">✖</button></div>
+    cloudModal(`<div class="cm-head"><div style="display:flex;align-items:center;gap:10px;"><span class="brand-mini">${brandLogo()}</span><h2>Request this plan</h2></div><div style="display:flex;gap:8px;"><button class="btn wa-mini" onclick="waChat('Hello HRKedu, I would like to request an EMS plan')">💬 WhatsApp</button><button class="btn btn-danger" onclick="cloudClose()">✖</button></div></div>
         <p style="color:#475569; font-size:14px; margin-top:0;">Tell us how to reach you, then send the request by e-mail to <b>${esc(VENDOR.email)}</b>. We will confirm the plan for your event on WhatsApp.</p>
         <div class="oc-grid" style="margin-bottom:10px;">
             <label>Your name<input id="slName" autocomplete="name" oninput="salesUpdate()"></label>
@@ -2609,7 +2668,7 @@ function renderKpis(totalIn, rate) {
     const fb = feedbackTotal(); $("kpiFbBox").style.display = eventConfig.sources.some(s => s.role === "Feedback") ? "" : "none"; set("kpiFb", fb);
 }
 function renderActivity() {
-    const all = attendees.filter(a => a.checkedAt && isPresent(a)).sort((a, b) => b.checkedAt.localeCompare(a.checkedAt)), list = all.slice(0, 8), el = $("activityList");
+    const all = attendees.filter(a => a.checkedAt && isPresent(a)).sort((a, b) => b.checkedAt.localeCompare(a.checkedAt)), list = all.slice(0, 2), el = $("activityList");
     $("actCount").textContent = all.length ? `${all.length} timed check-in${all.length === 1 ? "" : "s"}` : "";
     el.innerHTML = list.length ? list.map(a => `<div class="act-item" onclick="selectUser('${esc(a.id)}')"><span class="dot dot-online"></span><b>${esc(a.name)}</b><small>${esc(a.role)}</small><span class="via ${a.checkedVia === "sheet" ? "sheet" : ""}">${a.checkedVia === "sheet" ? "form" : "desk"}</span><span class="act-time">${hhmm(a.checkedAt)}</span></div>`).join("")
         : `<div class="hint" style="padding:6px;">No check-ins yet — they appear here live (desk check-ins and check-in form submissions).</div>`;
@@ -2626,6 +2685,7 @@ function renderTimeline() {
     const labels = [], data = []; let i = 0;
     for (let t = start; t <= end + step; t += step) { while (i < ts.length && ts[i] < t) i++; labels.push(fmt(t)); data.push(i); }
     tlChart.data.labels = labels; tlChart.data.datasets[0].data = data; tlChart.update();
+    if (!tlChart._rose && $("statsOverlay").style.display === "flex") { tlChart._rose = true; riseBars(tlChart); }   // first real data: line climbs up from 0
     if (note) note.textContent = `${ts.length} people checked in · first ${fmt(ts[0])} · latest ${fmt(ts[ts.length - 1])} · one point per ${step / 60000 >= 60 ? step / 3600000 + " h" : step / 60000 + " min"}`;
 }
 
@@ -4061,12 +4121,13 @@ function rpCloseView() { const w = $("rpFlipWrap"); if (w) { const f = w.querySe
             g("waDlg").classList.add("open"); g("waCloseBtn").focus();
         };
         g("sfWa").addEventListener("click", open);
+        window.waChat = text => { const u = "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : ""); if (mobile()) window.open(u, "_blank", "noopener"); else g("sfWa").click(); };
         document.addEventListener("keydown", e => { if (e.key === "Escape") window.waClose(); });
         g("sfMail").href = "mailto:" + S.email; g("sfMail").textContent = S.email;
         g("sfWeb").href = S.site; g("sfWeb").textContent = S.site.replace(/^https?:\/\//, "").replace(/\/$/, "");
-        if (typeof VENDOR !== "undefined" && VENDOR.logo) { const i = document.createElement("img"); i.src = VENDOR.logo; i.alt = "HRKedu logo"; g("sfLogo").appendChild(i); }
+        try { g("sfLogo").innerHTML = brandLogo(); } catch (_) {}
         let y = 2026; try { y = new Date().getFullYear() || 2026; } catch (_) {}
-        g("sfCopy").textContent = "© " + y + " HURehman. All rights reserved.";
+        g("sfCopy").innerHTML = "© " + y + " <a href=\"mailto:" + S.email + "\">HURehman</a>. All rights reserved.";
     } catch (e) { console.warn("footer init", e); }
 })();
 </script>
