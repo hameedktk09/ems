@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{if(/[?&]mode=flow(&|$)/.test(location.search)){document.documentElement.classList.add("flow-pub");document.title="Program Flow";}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Event Management System — Live Analytics, QR Check-in & Attendance Certificates</title>
@@ -809,7 +810,7 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
 .flow-bar button.fb-wide { width: auto; padding: 0 14px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
 
 .fs-hrk, .fs-hrk a { color: #16a34a !important; font-weight: 800; text-decoration: none; text-shadow: 0 0 1px rgba(22,163,74,.25); } .fs-hrk { font-size: clamp(.85rem, 1.15vw, 1.25rem); } .fs-hrk a:hover { text-decoration: underline; }
-.fs-copy { display: flex; flex-direction: column; align-items: center; }
+.fs-copy { display: block; text-align: center; line-height: 1.4; }
 
 .fs-marquee .fs-mqlogo { position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; display: flex; align-items: center; padding: 0 14px 0 8px; background: linear-gradient(90deg, var(--primary) 70%, rgba(26,58,130,0)); }
 .fs-marquee .fs-mqlogo span { position: static; top: auto; left: auto; transform: none !important; animation: none; }
@@ -817,10 +818,19 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
 
 .fs-marquee .mq-wa { width: 1.35em; height: 1.35em; vertical-align: -0.3em; display: inline-block; } .fs-marquee b { color: #86efac; }
 .fs-marquee .mq-ic { width: 1.25em; height: 1.25em; vertical-align: -0.28em; display: inline-block; } .fs-marquee b.mq-l { color: #fff; }
+
+#flowPub { display: none; }
+html.flow-pub body > *:not(#flowPub):not(script):not(style):not(link):not(.hrk-zoom-portal) { display: none !important; }
+html.flow-pub #flowPub { display: flex; position: fixed; inset: 0; flex-direction: column; background: #0b1b3d; z-index: 2000000; }
+.fv-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: linear-gradient(90deg, var(--primary), #0f1f4d); color: #fff; border-bottom: 3px solid var(--accent, #f5a623); flex-wrap: wrap; }
+.fv-bar b { font-size: 15px; } .fv-sp { flex: 1; } .fv-bar .brand-spin { width: 34px; height: 34px; }
+.fv-btn { background: #10b981; color: #fff; border: 0; border-radius: 999px; padding: 8px 16px; font: 700 13px inherit; font-family: inherit; text-decoration: none; cursor: pointer; white-space: nowrap; }
+#fvStatus { color: #fff; text-align: center; padding: 40px 16px; font-weight: 700; } #fvFrame { flex: 1; width: 100%; border: 0; background: #0b1b3d; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
+<div id="flowPub"><div class="fv-bar"><span id="fvLogo"></span><b id="fvTitle">Program Flow</b><span class="fv-sp"></span><a id="fvPdf" class="fv-btn" target="_blank" rel="noopener" download>⬇ Download PDF</a><button id="fvFlip" class="fv-btn" style="display:none">⬇ Flip-book (HTML)</button></div><div id="fvStatus">Loading…</div><iframe id="fvFrame" title="Program Flow" style="display:none"></iframe></div>
 <noscript><div style="padding:24px;font:16px system-ui;text-align:center">This application needs JavaScript. Please enable it in your browser settings.</div></noscript>
 
 <div id="toasts"></div>
@@ -828,8 +838,8 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
 <!-- PROGRAM FLOW OVERLAY -->
 <div id="flowOverlay">
     <button class="close-flow" onclick="stopFlow()">✖ Close (Esc)</button>
-    <div id="flowQr" class="flow-qr"><div id="flowQrBox"></div><div class="fq-t">📄 Program Flow</div><div class="fq-s">Scan to download the PDF</div></div>
-    <div id="flowQrL" class="flow-qr left"><div id="flowQrBoxL"></div><div class="fq-t">📄 Program Flow</div><div class="fq-s">Scan to download the PDF</div></div>
+    <div id="flowQr" class="flow-qr"><div id="flowQrBox"></div><div class="fq-t">📄 Program Flow</div><div class="fq-s">Scan to view &amp; download</div></div>
+    <div id="flowQrL" class="flow-qr left"><div id="flowQrBoxL"></div><div class="fq-t">📄 Program Flow</div><div class="fq-s">Scan to view &amp; download</div></div>
     <div id="flowScroll" class="flow-scroll"><div id="flowPages" class="flow-pages"></div></div>
     <iframe id="flowIframe" class="flow-fallback" src=""></iframe>
     <div id="flowBar" class="flow-bar">
@@ -1170,6 +1180,7 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
                 <div class="field-row"><label>Website (optional)</label><input type="url" id="cfgUniUrl" placeholder="https://www.university.edu"></div>
                 <div class="field-row"><label>Address line (footer)</label><input type="text" id="cfgUniAddress" placeholder="P.O Box 42, Postal Code: 400 Ibra, Sultanate of Oman"></div>
                 <div class="field-row"><label>Department / centre (footer, optional)</label><input type="text" id="cfgUniDept" placeholder="Center for Foundation Studies"></div>
+                <div class="field-row"><label>Department / centre website (optional)</label><input type="text" id="cfgUniDeptUrl" placeholder="https://www.asu.edu.om/CLFS"></div>
                 <div class="field-row"><label>Copyright holder (footer)</label><input type="text" id="cfgCopyrightBy" placeholder="Name shown after “Copyright ©”"></div>
                 <div class="field-row"><label>Primary logo (URL or upload)</label>
                     <div style="display:flex; gap:5px;"><input type="text" id="cfgLogo1" placeholder="Logo image URL, or use Choose File"><input type="file" accept="image/*" class="file-in" onchange="uploadLocalImage(this,'cfgLogo1')"></div></div>
@@ -1330,7 +1341,7 @@ const RETURNING_OFF = 30;      // % discount for returning clients (applies to e
    Fill everything in via ⚙️ Event Setup & URLs (or import an event-config.json). */
 const DEFAULT_PROFILE = {
     orgSector: "UNIVERSITY", eventType: "SYMPOSIUM",
-    eventTitle: "", eventDate: "", venue: "", license: "", uniName: "", uniUrl: "", uniAddress: "", uniDept: "", copyrightBy: "", adminEmail: "",
+    eventTitle: "", eventDate: "", venue: "", license: "", uniName: "", uniUrl: "", uniAddress: "", uniDept: "", uniDeptUrl: "", copyrightBy: "", adminEmail: "",
     logo1: "", logo2: "",
     primaryColor: "#1a3a82", accentColor: "#f5a623", secondaryColor: "#0b7285",     /* theme colours only */
     expiryDate: "",
@@ -1369,7 +1380,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const HOST_MATCH = location.hostname.match(/^([a-z0-9-]+)\.(?:web\.app|firebaseapp\.com)$/), HOST_EVENT = HOST_MATCH && HOST_MATCH[1] !== "educational-events-6aced" && !HOST_MATCH[1].includes("--") ? HOST_MATCH[1] : "";   /* an event with its own address: https://<event-id>.web.app */
 const EVENT_ID = (new URLSearchParams(location.search).get("e") || HOST_EVENT || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 60), NS = EVENT_ID ? "ev_" + EVENT_ID + "_" : "";   /* ?e=<event> → hosted multi-event mode; settings/attendees are kept per event */
 if (EVENT_ID) { const m = document.querySelector('meta[name="robots"]'); if (m) m.content = "noindex, nofollow"; }   /* only the home page is for search engines */
-const MODE = new URLSearchParams(location.search).get("mode"), PUBLIC = MODE === "certs", LIVE = MODE === "live";
+const MODE = new URLSearchParams(location.search).get("mode"), PUBLIC = MODE === "certs", LIVE = MODE === "live", FLOWV = MODE === "flow";
 let liveStandalone = false;
 const PRESENT = "✅ Present", PENDING = "❌ Pending";
 const isPresent = a => String(a.status).includes("✅");
@@ -1475,10 +1486,10 @@ function applyBranding() {
 
     // Footer, fixed wording:  <University> : <address>. <Department>. Copyright © <Holder> <year>.
     const year = new Date().getFullYear(), dot = t => (/[.!?]$/.test(t) ? "" : "."), blue = t => `<strong>${esc(t)}</strong>`;
-    let f = "";
-    if (hasUni) f += c.uniUrl ? `<a href="${esc(c.uniUrl)}" target="_blank" rel="noopener">${esc(c.uniName)}</a>` : blue(c.uniName);
-    if (c.uniAddress) f += (hasUni ? " : " : "") + esc(c.uniAddress) + dot(c.uniAddress);
-    if (c.uniDept) f += (f ? " " : "") + blue(c.uniDept) + dot(c.uniDept);
+    const href = u => /^[a-z][a-z0-9+.-]*:/i.test(u.trim()) ? u.trim() : "https://" + u.trim().replace(/^\/+/, ""), lnk = (name, url) => url && url.trim() ? `<a href="${esc(href(url))}" target="_blank" rel="noopener">${esc(name)}</a>` : blue(name);
+    const uniH = hasUni ? lnk(c.uniName, c.uniUrl) : "", deptH = c.uniDept ? lnk(c.uniDept, c.uniDeptUrl) : "";
+    let f = deptH && uniH ? `${deptH} at ${uniH}` : deptH || uniH;          // "<Department> at <University> Copyright © <year>."
+    if (c.uniAddress) f += (f ? ", " : "") + esc(c.uniAddress);
     const holder = c.copyrightBy ? blue(c.copyrightBy) : (c.adminEmail ? `<a href="mailto:${esc(c.adminEmail)}">${esc(c.adminEmail)}</a>` : "");
     { const lg = $("fsLogo"), mq = $("fsMarquee"), on = brandOn(); if (lg) lg.innerHTML = ""; { const ml = $("fsMqLogo"); if (ml) ml.innerHTML = on ? brandLogo() : ""; } if (mq) { mq.style.display = on ? "" : "none"; mq.firstChild.innerHTML = esc(VENDOR.marketing) + ' · <svg class="mq-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14" rx="2.500" fill="#fff"/><path d="M3.500 7l8.500 6 8.500-6" fill="none" stroke="#1a3a82" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg> <b class="mq-l">contact@hrkedu.com</b> · <svg class="mq-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="none" stroke="#fff" stroke-width="1.800"/><ellipse cx="12" cy="12" rx="4" ry="9.500" fill="none" stroke="#fff" stroke-width="1.500"/><path d="M2.500 12h19M4 7.500h16M4 16.500h16" stroke="#fff" stroke-width="1.400" fill="none"/></svg> <b class="mq-l">www.hrkedu.com</b> · <svg class="mq-wa" viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.3.7 4.5 1.8 6.3L4 29l8-1.8c1.7.9 3.9 1.5 6 1.5 6.6 0 12-5.3 12-11.9S22.600 3 16 3z"/><path fill="#fff" d="M22.300 19.100c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.2-.2.300-.8 1-.9 1.200-.2.200-.3.200-.6.100-1.700-.8-2.800-1.500-3.900-3.400-.3-.5.300-.5.900-1.600.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1.100 1.100-1.100 2.600s1.100 3 1.300 3.200c.2.200 2.200 3.400 5.400 4.700 2 .8 2.800.9 3.800.7.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.2-.3-.2-.6-.4z"/></svg> <b>WhatsApp +968 7824 3835</b>'; } }
     { const fc = $("fsCopy"); if (fc) fc.innerHTML = brandOn() ? (f ? `<div>${f}</div>` : "")  : (f || holder ? `${f}${f ? " " : ""}Copyright © ${holder ? holder + " " : ""}${year}.` : ""); }
@@ -1974,7 +1985,7 @@ async function showGradientQR(key) {
 async function drawModalQr(key, link, p) {
     const st = QR_STYLES[key], box = $("regModalQR"); box.innerHTML = ""; currentQr = null; currentQrImage = ""; currentQrUrl = "";
     if (link && window.QRCodeStyling) {
-        currentQrUrl = key === "PRE-REG" ? fillTemplate(link, p) : key === "PROGRAM" ? pdfDirect(link) : key === "FEEDBACK" ? fillTemplate(link, null) : link;
+        currentQrUrl = key === "PRE-REG" ? fillTemplate(link, p) : key === "PROGRAM" ? programViewerUrl(link) : key === "FEEDBACK" ? fillTemplate(link, null) : link;
         currentQr = makeQr(currentQrUrl, st, 310); currentQr.append(box);
         $("modalUrlSetup").style.display = "none"; $("modalUrlPreview").textContent = currentQrUrl; return;
     }
@@ -2157,7 +2168,7 @@ function openSettingsModal() {
     try { const sl = $("setupLogo"); if (sl) sl.innerHTML = brandLogo(); } catch (_) {}
     refreshFlowNote(); $("flowExtract").innerHTML = ""; liveKeyFill(); $("cfgLiveBrand").checked = eventConfig.liveBrand !== false; $("cfgLiveFooter").value = eventConfig.liveFooter == null ? "" : eventConfig.liveFooter;
     const c = eventConfig, set = (id, v) => $(id).value = v == null ? "" : v;
-    set("cfgOrgSector", c.orgSector); set("cfgEventType", c.eventType); set("cfgEventTitle", c.eventTitle); set("cfgEventDate", c.eventDate); set("cfgVenue", c.venue); set("cfgUniName", c.uniName); set("cfgUniUrl", c.uniUrl); set("cfgUniAddress", c.uniAddress); set("cfgUniDept", c.uniDept); set("cfgCopyrightBy", c.copyrightBy);
+    set("cfgOrgSector", c.orgSector); set("cfgEventType", c.eventType); set("cfgEventTitle", c.eventTitle); set("cfgEventDate", c.eventDate); set("cfgVenue", c.venue); set("cfgUniName", c.uniName); set("cfgUniUrl", c.uniUrl); set("cfgUniDeptUrl", c.uniDeptUrl); set("cfgUniAddress", c.uniAddress); set("cfgUniDept", c.uniDept); set("cfgCopyrightBy", c.copyrightBy);
     set("cfgLogo1", c.logo1); set("cfgLogo2", c.logo2); set("cfgPrimaryColor", c.primaryColor); set("cfgAccentColor", c.accentColor); set("cfgSecondaryColor", c.secondaryColor || "#0b7285"); set("cfgAdminEmail", c.adminEmail);
     set("cfgAutoSync", c.autoSyncSec); set("cfgIdleFlow", c.idleFlowMin);
     set("cfgFormPreReg", c.formPreReg); set("cfgFormCheckin", c.formCheckin); set("cfgDeskForm", c.deskForm); set("cfgFormOnSite", c.formOnSite); set("cfgFormFeedback", c.formFeedback); set("cfgFlowPdf", c.flowPdf); set("cfgFeedbackAt", c.feedbackAt);
@@ -2170,7 +2181,7 @@ function closeSettingsModal() { $("settingsModal").style.display = "none"; }
 function collectSettings() {
     const v = id => $(id).value.trim(), c = eventConfig;
     Object.assign(c, {
-        orgSector: $("cfgOrgSector").value, eventType: $("cfgEventType").value, eventTitle: v("cfgEventTitle"), eventDate: $("cfgEventDate").value, venue: v("cfgVenue"), uniName: v("cfgUniName"), uniUrl: v("cfgUniUrl"), uniAddress: v("cfgUniAddress"), uniDept: v("cfgUniDept"), copyrightBy: v("cfgCopyrightBy"),
+        orgSector: $("cfgOrgSector").value, eventType: $("cfgEventType").value, eventTitle: v("cfgEventTitle"), eventDate: $("cfgEventDate").value, venue: v("cfgVenue"), uniName: v("cfgUniName"), uniUrl: v("cfgUniUrl"), uniDeptUrl: v("cfgUniDeptUrl"), uniAddress: v("cfgUniAddress"), uniDept: v("cfgUniDept"), copyrightBy: v("cfgCopyrightBy"),
         logo1: v("cfgLogo1"), logo2: v("cfgLogo2"), primaryColor: $("cfgPrimaryColor").value, accentColor: $("cfgAccentColor").value, secondaryColor: $("cfgSecondaryColor").value, adminEmail: v("cfgAdminEmail"),
         liveBrand: $("cfgLiveBrand").checked, liveFooter: $("cfgLiveFooter").value.trim(), autoSyncSec: parseInt($("cfgAutoSync").value, 10) || 0, idleFlowMin: parseInt($("cfgIdleFlow").value, 10) || 0,
         formPreReg: v("cfgFormPreReg"), formCheckin: v("cfgFormCheckin"), deskForm: v("cfgDeskForm"), formOnSite: v("cfgFormOnSite"), formFeedback: v("cfgFormFeedback"), flowPdf: v("cfgFlowPdf"), feedbackAt: $("cfgFeedbackAt").value,
@@ -2526,7 +2537,7 @@ function liveLinkCfg(full) {                                           // short 
     const c = eventConfig, o = { v: 2 }, def = DEFAULT_PROFILE;
     const put = (k, key) => { const v = c[key]; if (v !== "" && v != null && v !== def[key] && (full || !(typeof v === "string" && v.length > 120))) o[k] = v; };
     if (full) { put("fp", "formPreReg"); put("fc", "formCheckin"); put("fo", "formOnSite"); put("fl", "flowPdf"); put("fd", "deskForm"); put("vn", "venue"); put("ex", "expiryDate"); }
-    put("t", "eventTitle"); put("d", "eventDate"); put("u", "uniName"); put("p", "primaryColor"); put("a", "autoSyncSec"); put("l", "license"); put("ff", "formFeedback"); put("fb", "feedbackOn"); put("fa", "feedbackAt"); put("lf", "liveFooter");
+    put("t", "eventTitle"); put("d", "eventDate"); put("u", "uniName"); put("uu", "uniUrl"); put("ud", "uniDept"); put("du", "uniDeptUrl"); put("cb", "copyrightBy"); put("p", "primaryColor"); put("a", "autoSyncSec"); put("l", "license"); put("ff", "formFeedback"); put("fb", "feedbackOn"); put("fa", "feedbackAt"); put("lf", "liveFooter");
     if (c.liveBrand === false) o.b = 0; if (c.liveKeyHash) o.k = [c.liveKeySalt, c.liveKeyHash];
     o.s = (c.sources || []).filter(x => x.url && !/^(blob|data):/i.test(x.url)).map(x => { const m = String(x.url).match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/i), g = String(x.url).match(/[?&#]gid=(\d+)/); return [m && !/\/d\/e\//i.test(x.url) ? m[1] + (g ? "#" + g[1] : "") : x.url, x.role, x.present ? 1 : 0, x.label && x.label.length <= 24 ? x.label : ""]; });
     return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -2535,7 +2546,7 @@ function liveLinkDecode(c) {
     const o = JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g, "+").replace(/_/g, "/")))));
     if (o.v !== 2) return o;                                                                 // older long links
     const r = { sources: (o.s || []).map((x, i) => ({ id: "L" + i, label: x[3] || x[1], role: x[1], present: !!x[2], url: /^https?:/i.test(x[0]) ? x[0] : (x[0].split("#")[0] ? `https://docs.google.com/spreadsheets/d/${x[0].split("#")[0]}/edit${x[0].includes("#") ? "#gid=" + x[0].split("#")[1] : ""}` : "") })) };
-    [["t", "eventTitle"], ["d", "eventDate"], ["u", "uniName"], ["p", "primaryColor"], ["a", "autoSyncSec"], ["l", "license"], ["ff", "formFeedback"], ["fb", "feedbackOn"], ["fa", "feedbackAt"], ["lf", "liveFooter"], ["fp", "formPreReg"], ["fc", "formCheckin"], ["fo", "formOnSite"], ["fl", "flowPdf"], ["fd", "deskForm"], ["vn", "venue"], ["ex", "expiryDate"]].forEach(([k, key]) => { if (o[k] != null) r[key] = o[k]; });
+    [["t", "eventTitle"], ["d", "eventDate"], ["u", "uniName"], ["uu", "uniUrl"], ["ud", "uniDept"], ["du", "uniDeptUrl"], ["cb", "copyrightBy"], ["p", "primaryColor"], ["a", "autoSyncSec"], ["l", "license"], ["ff", "formFeedback"], ["fb", "feedbackOn"], ["fa", "feedbackAt"], ["lf", "liveFooter"], ["fp", "formPreReg"], ["fc", "formCheckin"], ["fo", "formOnSite"], ["fl", "flowPdf"], ["fd", "deskForm"], ["vn", "venue"], ["ex", "expiryDate"]].forEach(([k, key]) => { if (o[k] != null) r[key] = o[k]; });
     if (o.b === 0) r.liveBrand = false; if (o.k) { r.liveKeySalt = o.k[0]; r.liveKeyHash = o.k[1]; } return r;
 }
 function hostedMatches() {                       // is the settings file on the server the same as what the admin has now? then the link needs no payload
@@ -2592,29 +2603,62 @@ function renderFlowQr() {
     [["flowQrBox", "flowQr"], ["flowQrBoxL", "flowQrL"]].forEach(([b, c]) => {
         const box = $(b), card = $(c); box.innerHTML = "";
         if (!ok) { card.style.display = "none"; return; }                       // an uploaded-only PDF has no public link to scan
-        card.style.display = ""; makeQr(pdfDirect(link), QR_STYLES.PROGRAM, Math.max(200, Math.min(300, Math.round(innerHeight * 0.3)))).append(box);
+        card.style.display = ""; makeQr(programViewerUrl(link), QR_STYLES.PROGRAM, Math.max(200, Math.min(300, Math.round(innerHeight * 0.3)))).append(box);
     });
 }
 /* Download the programme as one stand-alone HTML flip-book (pages are embedded, works offline) */
+async function buildFlowFlipHtml(target, title, o) {
+    o = o || {};
+    const lib = await loadPdfJs(), buf = await flowBuffer(target), doc = await lib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise, imgs = [], total = Math.min(doc.numPages, 60);
+    let pw = 794, ph = 1123;
+    for (let n = 1; n <= total; n++) {
+        const pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: (o.width || 1100) / v0.width }), cv = document.createElement("canvas");
+        cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        if (n === 1) ph = Math.round(pw * v0.height / v0.width);
+        const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+        await pg.render({ canvasContext: cx, viewport: vp }).promise; imgs.push(cv.toDataURL("image/jpeg", o.q || 0.82));
+        if (o.progress) o.progress(n, total);
+    }
+    return rpFlipHtml(imgs, [], title, pw, ph);
+}
+function saveHtmlFile(html, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 async function downloadFlowFlipbook() {
     const target = flowUploaded ? "__uploaded__" : (eventConfig.flowPdf || activeFlowSource);
     if (!target) return toast("No Program Flow PDF set yet.", "err");
     toast("Building the flip-book…", "ok");
     try {
-        const lib = await loadPdfJs(), buf = await flowBuffer(target), doc = await lib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise, imgs = [];
-        let pw = 794, ph = 1123;
-        for (let n = 1; n <= Math.min(doc.numPages, 60); n++) {
-            const pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1100 / v0.width }), cv = document.createElement("canvas");
-            cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-            if (n === 1) { ph = Math.round(pw * v0.height / v0.width); }
-            const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
-            await pg.render({ canvasContext: cx, viewport: vp }).promise; imgs.push(cv.toDataURL("image/jpeg", 0.82));
-        }
-        const title = (eventConfig.eventTitle || "Programme") + " — Program Flow";
-        const html = rpFlipHtml(imgs, [], title, pw, ph), a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = title.replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") + "_Flipbook.html"; document.body.appendChild(a); a.click();
-        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast("Flip-book downloaded.", "ok");
+        const title = (eventConfig.eventTitle || "Programme") + " — Program Flow", html = await buildFlowFlipHtml(target, title);
+        saveHtmlFile(html, title.replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") + "_Flipbook.html"); toast("Flip-book downloaded.", "ok");
     } catch (_) { toast("Could not read the PDF (the link may block the app). Upload the PDF in Setup and try again.", "err"); }
+}
+/* ---- what a participant sees after scanning the Program Flow QR: flip-book pages + download buttons (?mode=flow&u=<pdf link>) ---- */
+function programViewerUrl(link) {                      // short on purpose: a short link = a sparse QR that every phone camera opens at once
+    const base = location.href.split("#")[0].split("?")[0], dir = base.replace(/[^\/]*$/, "");
+    if (!/^https?:/i.test(base)) toast("Open the app from your website (https://…) before making this QR — a QR made from a file on your computer cannot open on phones.", "err", 9000);
+    const m = /drive\.google\.com/i.test(link) && (link.match(/\/file\/d\/([\w-]+)/) || link.match(/[?&]id=([\w-]+)/));
+    if (m) return base + "?mode=flow&d=" + m[1];
+    if (link.startsWith(dir) && link.length > dir.length) return base + "?mode=flow&f=" + encodeURIComponent(link.slice(dir.length));
+    return base + "?mode=flow&u=" + encodeURIComponent(link);
+}
+let flowViewerStarted = false;
+async function startFlowViewer() {
+    if (flowViewerStarted) return; flowViewerStarted = true;
+    document.body.classList.add("flow-pub");
+    const q = new URLSearchParams(location.search), t = (q.get("t") || "").trim(), d = (q.get("d") || "").replace(/[^\w-]/g, ""), f = (q.get("f") || "").trim(); let u = (q.get("u") || "").trim();
+    if (d) u = "https://drive.google.com/file/d/" + d + "/view"; else if (f) { try { u = new URL(f, location.href).href; } catch (_) {} }
+    const st = $("fvStatus"), fr = $("fvFrame"), title = (t ? t + " — " : "") + "Program Flow";
+    document.title = title; $("fvTitle").textContent = title; try { $("fvLogo").innerHTML = brandLogo(); } catch (_) {}
+    if (!/^https?:\/\//i.test(u)) { st.textContent = "This Program Flow link is not valid."; return; }
+    const direct = pdfDirect(u); $("fvPdf").href = direct;
+    try {
+        st.textContent = "Loading the programme…";
+        const html = await buildFlowFlipHtml(u, title, { width: 820, q: 0.78, progress: (n, tot) => { st.textContent = `Loading page ${n} of ${tot}…`; } });
+        fr.srcdoc = html; st.style.display = "none"; fr.style.display = "block";
+        const b = $("fvFlip"); b.style.display = ""; b.onclick = () => saveHtmlFile(html, title.replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") + "_Flipbook.html");
+    } catch (_) {                                                                    // the host does not allow reading the file here: show its own preview instead
+        const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/i) || u.match(/[?&]id=([\w-]+)/i);
+        fr.src = m && /drive\.google\.com/i.test(u) ? `https://drive.google.com/file/d/${m[1]}/preview` : u; st.style.display = "none"; fr.style.display = "block";
+    }
 }
 let flowInFlight = null;
 async function startFlow(auto) {
@@ -2952,8 +2996,10 @@ async function autoFindNearbyFiles() {
     hits.filter(Boolean).forEach(h => { if (used.has(h.g)) return; used.add(h.g); out.push({ id: newId(), label: h.file.replace(/\.(csv|xlsx)$/i, "").replace(/^./, c => c.toUpperCase()), role: h.g.role, present: h.g.present, url: h.file }); });
     return out;
 }
+if (FLOWV) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startFlowViewer); else startFlowViewer(); }
 window.onload = async () => {
     await autoFindVendorLogo();
+    if (FLOWV) return;                                  // the Program Flow viewer already started on DOMContentLoaded
     refreshFlowNote();
     if (PUBLIC) document.body.classList.add("public-mode");
     if (LIVE) document.body.classList.add("live-mode");
