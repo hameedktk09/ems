@@ -803,9 +803,13 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
 
 .flow-qr { position: fixed; right: 3vw; top: 50%; transform: translateY(-50%); z-index: 10001; background: #fff; border-radius: 16px; padding: 14px 14px 10px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.55); }
 .flow-qr .fq-t { font-weight: 800; color: var(--primary); margin-top: 4px; } .flow-qr .fq-s { font-size: 12px; color: #475569; }
-@media (max-width: 1250px) { .flow-qr { top: auto; bottom: 74px; right: 12px; transform: none; padding: 8px 8px 6px; } .flow-qr #flowQrBox canvas { width: 110px !important; height: 110px !important; } .flow-qr .fq-s { display: none; } }
+.flow-qr.left { right: auto; left: 3vw; }
+@media (max-width: 1250px) { .flow-qr { top: auto; bottom: 74px; right: 12px; transform: none; padding: 8px 8px 6px; } .flow-qr canvas { width: 130px !important; height: 130px !important; } .flow-qr.left { display: none !important; } .flow-qr .fq-s { display: none; } }
 @media (max-width: 600px) { .flow-qr { display: none !important; } }
 .flow-bar button.fb-wide { width: auto; padding: 0 14px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+
+.fs-hrk, .fs-hrk a { color: #16a34a !important; font-weight: 800; text-decoration: none; text-shadow: 0 0 1px rgba(22,163,74,.25); } .fs-hrk { font-size: clamp(.85rem, 1.15vw, 1.25rem); } .fs-hrk a:hover { text-decoration: underline; }
+.fs-copy { display: flex; flex-direction: column; align-items: center; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -818,6 +822,7 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
 <div id="flowOverlay">
     <button class="close-flow" onclick="stopFlow()">✖ Close (Esc)</button>
     <div id="flowQr" class="flow-qr"><div id="flowQrBox"></div><div class="fq-t">📄 Program Flow</div><div class="fq-s">Scan to download the PDF</div></div>
+    <div id="flowQrL" class="flow-qr left"><div id="flowQrBoxL"></div><div class="fq-t">📄 Program Flow</div><div class="fq-s">Scan to download the PDF</div></div>
     <div id="flowScroll" class="flow-scroll"><div id="flowPages" class="flow-pages"></div></div>
     <iframe id="flowIframe" class="flow-fallback" src=""></iframe>
     <div id="flowBar" class="flow-bar">
@@ -935,6 +940,7 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
                             <div class="dd-menu">
                                 <button class="dd-item" onclick="ddClose();openReports()">📄 Report</button>
                                 <button class="dd-item" onclick="ddClose();switchView('certs')">🎓 Open E-Certs Portal</button>
+                                <button class="dd-item" onclick="ddClose();showGradientQR('CERTS')">📱 E-Cert Portal QR</button>
                             </div></div>
                 </div>
             </div>
@@ -1029,7 +1035,7 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
 </div></div>
     <div class="site-footer" id="siteFooter" role="contentinfo"><div class="site-footer-in">
         <div class="sf-cols">
-            <section><div class="sf-brand"><b>HRKedu</b></div><p>Event management and e-certificate tools for academic and professional events.</p></section>
+            <section><p>Event management and e-certificate tools for academic and professional events.</p></section>
             <section><h2>Contact</h2><ul>
                 <li><a id="sfMail" href="mailto:contact@hrkedu.com">contact@hrkedu.com</a></li>
                 <li><a class="sf-wa-btn" id="sfWa" href="https://wa.me/96878243835" target="_blank" rel="noopener">Chat on WhatsApp</a></li>
@@ -1192,6 +1198,8 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
                     <div class="hint">Optional prefill: put <code>{name}</code> or <code>{email}</code> in the link (e.g. …viewform?entry.123={name}). Otherwise <code>?id=name</code> is appended.</div></div>
                 <div class="field-row"><label>✅ Check-in form <span style="text-transform:none; font-weight:500;">(optional — blank = use the pre-registration form)</span></label><input type="url" id="cfgFormCheckin" placeholder="https://forms.gle/…"></div>
                 <div class="field-row"><label>On-site (walk-in) registration form</label><input type="url" id="cfgFormOnSite" placeholder="https://forms.gle/…"></div>
+                <div class="field-row"><label>🖥️ Desk check-in form <span style="text-transform:none; font-weight:500;">(optional — shares desk check-ins between all booths)</span></label><input type="url" id="cfgDeskForm" placeholder="Google Form 'Get pre-filled link' with {name} and {email} typed as the answers">
+                    <div class="hint">Make a simple Google Form (short-answer <b>Name</b> and <b>Email</b>, no sign-in, no file upload). In the form's ⋮ menu choose <b>Get pre-filled link</b>, type <code>{name}</code> and <code>{email}</code> as the answers, click <b>Get link</b>, and paste it here. Every desk check-in is then also sent to that form; add its responses sheet as a <b>Check-in</b> source (present = on) and every PC and the public display will see it.</div></div>
                 <div class="field-row"><label>💬 Feedback form</label><input type="url" id="cfgFormFeedback" placeholder="https://forms.gle/…"></div>
                 <div class="field-row"><label>🔐 Public display pass key (optional)</label>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;"><input type="text" id="cfgLiveKey" placeholder="e.g. 482915ab — at least 4 digits + 1 letter or symbol" autocomplete="off" style="flex:1; min-width:150px;">
@@ -1231,6 +1239,7 @@ body:not(.v-certs) .header .mode-switcher, body:not(.v-certs) #planChip { displa
 
         <div style="display:flex; justify-content:space-between; margin-top:14px; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn" onclick="copyTeamLink()" title="One link that opens this exact event (sheets, forms, plan) on any assistant's PC">👥 Copy Team Link</button>
                 <button class="btn" onclick="exportConfigJson()" title="Save as event-config.json next to this page so every device (incl. the public portal) uses these settings">💾 Export Profile</button>
                 <button class="btn" onclick="$('importCfgFile').click()">📂 Import Profile</button>
                 <input type="file" id="importCfgFile" accept=".json" style="display:none" onchange="importConfigJson(this)">
@@ -1324,7 +1333,7 @@ const DEFAULT_PROFILE = {
     feedbackOn: false, feedbackAt: "",     /* end-of-event feedback QR + pie on the live screen */
     repoUrl: "",
     sources: [],
-    formPreReg: "", formOnSite: "", formFeedback: "", formCheckin: "", flowPdf: "",
+    formPreReg: "", formOnSite: "", formFeedback: "", formCheckin: "", flowPdf: "", deskForm: "",
     pdfParticipant: "", pdfOrganiser: "", pdfSpeaker: "",
     certY: 322, certSize: 34, certColor: "#14204a",
     autoSyncSec: 60, idleFlowMin: 0
@@ -1343,6 +1352,7 @@ const QR_STYLES = {
     "ON-SITE":  { badge: "CRIMSON → INDIGO",              title: "ON-SITE WALK-IN REGISTRATION",    stops: ["#f72585", "#b5179e", "#0b7285", "#4361ee"], eye: "#b5179e", eyeDot: "#4361ee", key: "formOnSite",   label: "On-site registration form link" },
     "FEEDBACK": { badge: "MULTI-COLOUR GRADIENT • FEEDBACK", title: "EVENT FEEDBACK & EVALUATION",  stops: ["#4361ee", "#0b7285", "#f72585", "#ff9f43", "#10b981"], eye: "#3a0ca3", eyeDot: "#f72585", key: "formFeedback", label: "Feedback form link" },
     "PROGRAM":  { badge: "PROGRAM FLOW • PDF",              title: "PROGRAM FLOW — DOWNLOAD PDF",    stops: ["#0b7285", "#0369a1", "#1b86ad", "#10b981"], eye: "#0369a1", eyeDot: "#10b981", key: "flowPdf",      label: "Program Flow PDF link (Google Drive, Dropbox or any web link)" },
+    "CERTS":    { badge: "E-CERTIFICATE • PORTAL",          title: "E-CERTIFICATE VERIFICATION & DOWNLOAD PORTAL", stops: ["#0369a1", "#1b86ad", "#10b981", "#b45309"], eye: "#0f3d66", eyeDot: "#10b981", key: "certPortal", label: "" },
     "CHECK-IN": { badge: "GENERAL CHECK-IN",              title: "GENERAL CHECK-IN QR",             stops: ["#1a3a82", "#2563eb", "#0ea5e9", "#10b981"], eye: "#1a3a82", eyeDot: "#0ea5e9" }
 };
 
@@ -1463,8 +1473,8 @@ function applyBranding() {
     if (c.uniAddress) f += (hasUni ? " : " : "") + esc(c.uniAddress) + dot(c.uniAddress);
     if (c.uniDept) f += (f ? " " : "") + blue(c.uniDept) + dot(c.uniDept);
     const holder = c.copyrightBy ? blue(c.copyrightBy) : (c.adminEmail ? `<a href="mailto:${esc(c.adminEmail)}">${esc(c.adminEmail)}</a>` : "");
-    { const lg = $("fsLogo"), mq = $("fsMarquee"), on = brandOn(); if (lg) lg.innerHTML = ""; if (mq) { mq.style.display = on ? "" : "none"; mq.firstChild.textContent = VENDOR.marketing + (VENDOR.email ? " · " + VENDOR.email : ""); } }
-    { const fc = $("fsCopy"); if (fc) fc.innerHTML = brandOn() ? (f ? `<div>${f}</div>` : "") + hrkFootnoteHtml() : (f || holder ? `${f}${f ? " " : ""}Copyright © ${holder ? holder + " " : ""}${year}.` : ""); }
+    { const lg = $("fsLogo"), mq = $("fsMarquee"), on = brandOn(); if (lg) lg.innerHTML = on ? brandLogo() : ""; if (mq) { mq.style.display = on ? "" : "none"; mq.firstChild.textContent = VENDOR.marketing + (VENDOR.email ? " · " + VENDOR.email : ""); } }
+    { const fc = $("fsCopy"); if (fc) fc.innerHTML = brandOn() ? (f ? `<div>${f}</div>` : "") + `<div class="fs-hrk">Copyright © <a href="mailto:${esc(VENDOR.authorEmail)}">${esc(VENDOR.author)}</a> ${year} (<a href="${esc(VENDOR.url)}" target="_blank" rel="noopener noreferrer">${esc(VENDOR.url)}</a>)</div>` : (f || holder ? `${f}${f ? " " : ""}Copyright © ${holder ? holder + " " : ""}${year}.` : ""); }
     $("dynamicFooter").innerHTML = brandOn() ? (f ? `<span>${f}</span>` : "") + hrkFootnoteHtml("lg") : "<span>" + (f || holder ? `${f}${f ? " " : ""}Copyright © ${holder ? holder + " " : ""}${year}.` : `Universal Academic & Institutional Event Management System © ${year}`) + "</span>";
 
     renderMainQr(); setupAutoSync(); updateBadge(); resetIdle(); renderPlanUI();
@@ -1781,8 +1791,37 @@ function toggleGuestPanel() { const p = $("guestPanel"); p.style.display = p.sty
 function addManual(name, role, institute) {
     if (attendees.length >= currentPlan().attendees) return planLock(`Your plan allows ${currentPlan().attendees} attendees.`);
     const a = { id: newId(), name, email: "", institute, country: "-", contact: "-", role, roles: [role], status: PRESENT, manual: true, guest: true, checkedAt: new Date().toISOString(), checkedVia: "desk" };
-    attendees.push(a); persist(); window.cloudMark && cloudMark(a, true); refreshUI(); selectUser(a.id);
+    attendees.push(a); persist(); window.cloudMark && cloudMark(a, true); deskShare(a); refreshUI(); selectUser(a.id);
 }
+/* ---- Team tools: one link = same event on every PC; desk check-ins are also posted to a Google Form so every booth sees them ---- */
+function copyTeamLink() {
+    const u = location.href.split("#")[0].split("?")[0] + "?team=" + liveLinkCfg(true);
+    try { navigator.clipboard.writeText(u); } catch (_) {}
+    prompt("Team link copied. Send it only to your own assistants — it contains your sheet and form links" + (eventConfig.license ? " and your licence key" : "") + ".", u);
+}
+function deskFormTarget() {
+    const u = (eventConfig.deskForm || "").trim(), m = u.match(/^https?:\/\/docs\.google\.com\/forms\/d\/e\/([\w-]+)/i); if (!m) return null;
+    try { return { url: `https://docs.google.com/forms/d/e/${m[1]}/formResponse`, q: new URL(u).searchParams }; } catch (_) { return null; }
+}
+function deskShare(p) {
+    if (!deskFormTarget() || p.deskSent) return; p.deskSent = true; persist();
+    const q = safeGet("desk_q", []); q.push({ name: p.name, email: p.email || "", role: p.role || "", institute: p.institute || "", time: new Date().toLocaleString() }); safeSet("desk_q", q); deskFlush();
+}
+let deskBusy = false;
+async function deskFlush() {
+    const t = deskFormTarget(); if (!t || deskBusy) return; deskBusy = true;
+    try {
+        let q = safeGet("desk_q", []);
+        while (q.length) {
+            const it = q[0], body = new URLSearchParams();
+            t.q.forEach((v, k) => { if (/^entry\./.test(k)) body.append(k, v.replace(/\{name\}/gi, it.name).replace(/\{email\}/gi, it.email || "-").replace(/\{role\}/gi, it.role).replace(/\{institute\}/gi, it.institute).replace(/\{time\}/gi, it.time)); });
+            await fetch(t.url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+            q.shift(); safeSet("desk_q", q);
+        }
+    } catch (_) { /* offline: stays queued and is retried */ }
+    deskBusy = false;
+}
+window.addEventListener("online", deskFlush); setTimeout(deskFlush, 5000);
 function quickAddGuest(label, role) {
     const n = attendees.filter(a => a.name.startsWith(label)).length + 1;
     addManual(`${label} ${String(n).padStart(2, "0")}`, role, eventConfig.uniName || "Guest");
@@ -1813,7 +1852,7 @@ function togglePresence() {
     if (isPresent(p)) { p.status = PENDING; p.manual = true; delete p.checkedAt; delete p.checkedVia; persist(); window.cloudMark && cloudMark(p, false); updateStats(); selectUser(p.id); }
     else markPresent(p, "desk");
 }
-function markPresent(p, via) { p.status = PRESENT; p.manual = true; p.checkedAt = new Date().toISOString(); p.checkedVia = via; persist(); window.cloudMark && cloudMark(p, true); updateStats(); selectUser(p.id); }
+function markPresent(p, via) { p.status = PRESENT; p.manual = true; p.checkedAt = new Date().toISOString(); p.checkedVia = via; persist(); window.cloudMark && cloudMark(p, true); deskShare(p); updateStats(); selectUser(p.id); }
 function visibleList() {
     const q = $("searchBox").value.toLowerCase().trim();
     return attendees.filter(a => (currentFilter === "All" || a.role.includes(currentFilter)) &&
@@ -1862,7 +1901,7 @@ function qrRefreshAll() {
     try { renderMainQr(); } catch (_) {}
     try { fbQrKey = ""; if ($("statsOverlay").style.display === "flex") renderFeedbackPanel(); } catch (_) {}
     try { if ($("flowOverlay").style.display === "block") renderFlowQr(); } catch (_) {}
-    const st = QR_STYLES[currentQrKey]; if ($("regModal").style.display === "flex" && st && st.key) drawModalQr(currentQrKey, eventConfig[st.key] || "", attendees.find(x => x.id === currentId));
+    const st = QR_STYLES[currentQrKey]; if ($("regModal").style.display === "flex" && st && st.key) drawModalQr(currentQrKey, qrLinkFor(currentQrKey), attendees.find(x => x.id === currentId));
 }
 function qrColourUi() {
     const m = $("qrMode"); if (!m) return;
@@ -1906,17 +1945,19 @@ async function renderMainQr() {
     if (target && window.QRCodeStyling) { makeQr(fillTemplate(target, null), QR_STYLES["CHECK-IN"], 214).append(box); return; }
     box.innerHTML = `<div class="qr-empty">No check-in QR yet.<br>Add a registration form link in <b>⚙️ Event Setup & URLs</b>.</div>`;
 }
+function certPortalUrl() { const base = location.href.split("#")[0].split("?")[0]; return base + "?mode=certs" + (EVENT_ID ? "&e=" + EVENT_ID : hostedMatches() ? "" : "&c=" + liveLinkCfg()); }
+function qrLinkFor(key) { return key === "CERTS" ? certPortalUrl() : eventConfig[QR_STYLES[key].key] || ""; }
 async function showGradientQR(key) {
-    const st = QR_STYLES[key], p = attendees.find(a => a.id === currentId), link = eventConfig[st.key] || "";
+    const st = QR_STYLES[key], p = attendees.find(a => a.id === currentId), link = qrLinkFor(key);
     if (key === "PRE-REG" && link && !p) return toast("Select a participant from the dropdown first.", "err");
     currentQrKey = key; $("regModal").style.display = "flex"; { const mc = $("regModal").querySelector(".modal-content"); mc.classList.remove("zoom-in"); void mc.offsetWidth; mc.classList.add("zoom-in"); }
     qrColourUi(); $("qrFlipBtn").style.display = key === "PROGRAM" ? "" : "none"; $("modalBadge").textContent = st.badge; $("modalTitle").textContent = st.title;
-    $("modalAttendee").textContent = key === "PRE-REG" && p ? p.name : (eventConfig.eventTitle || (key === "FEEDBACK" ? "Scan to give feedback" : key === "PROGRAM" ? "Scan to download the Program Flow (PDF)" : "Walk-in registration"));
+    $("modalAttendee").textContent = key === "PRE-REG" && p ? p.name : (eventConfig.eventTitle || (key === "FEEDBACK" ? "Scan to give feedback" : key === "PROGRAM" ? "Scan to download the Program Flow (PDF)" : key === "CERTS" ? "Scan → enter your registered email → download your certificate" : "Walk-in registration"));
     $("modalUrlSetupLabel").textContent = st.label; $("modalUrlInput").value = "";
     $("qrMonkeyExternalLink").href = link ? `https://www.qrcode-monkey.com/` : "https://www.qrcode-monkey.com/";
     await drawModalQr(key, link, p);
     clearInterval(qrExpiryInterval);
-    const timed = key !== "FEEDBACK" && key !== "PROGRAM" && link;
+    const timed = key !== "FEEDBACK" && key !== "PROGRAM" && key !== "CERTS" && link;
     $("timerBox").style.display = timed ? "block" : "none";
     if (timed) {
         let t = 120; $("expiryTimer").textContent = "2:00";
@@ -2112,7 +2153,7 @@ function openSettingsModal() {
     set("cfgOrgSector", c.orgSector); set("cfgEventType", c.eventType); set("cfgEventTitle", c.eventTitle); set("cfgEventDate", c.eventDate); set("cfgVenue", c.venue); set("cfgUniName", c.uniName); set("cfgUniUrl", c.uniUrl); set("cfgUniAddress", c.uniAddress); set("cfgUniDept", c.uniDept); set("cfgCopyrightBy", c.copyrightBy);
     set("cfgLogo1", c.logo1); set("cfgLogo2", c.logo2); set("cfgPrimaryColor", c.primaryColor); set("cfgAccentColor", c.accentColor); set("cfgSecondaryColor", c.secondaryColor || "#0b7285"); set("cfgAdminEmail", c.adminEmail);
     set("cfgAutoSync", c.autoSyncSec); set("cfgIdleFlow", c.idleFlowMin);
-    set("cfgFormPreReg", c.formPreReg); set("cfgFormCheckin", c.formCheckin); set("cfgFormOnSite", c.formOnSite); set("cfgFormFeedback", c.formFeedback); set("cfgFlowPdf", c.flowPdf); set("cfgFeedbackAt", c.feedbackAt);
+    set("cfgFormPreReg", c.formPreReg); set("cfgFormCheckin", c.formCheckin); set("cfgDeskForm", c.deskForm); set("cfgFormOnSite", c.formOnSite); set("cfgFormFeedback", c.formFeedback); set("cfgFlowPdf", c.flowPdf); set("cfgFeedbackAt", c.feedbackAt);
     set("cfgPdfParticipant", c.pdfParticipant); set("cfgPdfOrganiser", c.pdfOrganiser); set("cfgPdfSpeaker", c.pdfSpeaker);
     set("cfgCertY", c.certY); set("cfgCertSize", c.certSize); set("cfgCertColor", c.certColor || "#14204a"); set("cfgExpiry", /^\d{4}-\d{2}-\d{2}$/.test(c.expiryDate) ? c.expiryDate : ""); $("cfgAttendedOnly").checked = c.certAttendedOnly !== false; set("cfgRepoUrl", c.repoUrl);
     draftSources = JSON.parse(JSON.stringify(c.sources)); renderSourceRows(); refreshUploadNotes();
@@ -2125,7 +2166,7 @@ function collectSettings() {
         orgSector: $("cfgOrgSector").value, eventType: $("cfgEventType").value, eventTitle: v("cfgEventTitle"), eventDate: $("cfgEventDate").value, venue: v("cfgVenue"), uniName: v("cfgUniName"), uniUrl: v("cfgUniUrl"), uniAddress: v("cfgUniAddress"), uniDept: v("cfgUniDept"), copyrightBy: v("cfgCopyrightBy"),
         logo1: v("cfgLogo1"), logo2: v("cfgLogo2"), primaryColor: $("cfgPrimaryColor").value, accentColor: $("cfgAccentColor").value, secondaryColor: $("cfgSecondaryColor").value, adminEmail: v("cfgAdminEmail"),
         liveBrand: $("cfgLiveBrand").checked, liveFooter: $("cfgLiveFooter").value.trim(), autoSyncSec: parseInt($("cfgAutoSync").value, 10) || 0, idleFlowMin: parseInt($("cfgIdleFlow").value, 10) || 0,
-        formPreReg: v("cfgFormPreReg"), formCheckin: v("cfgFormCheckin"), formOnSite: v("cfgFormOnSite"), formFeedback: v("cfgFormFeedback"), flowPdf: v("cfgFlowPdf"), feedbackAt: $("cfgFeedbackAt").value,
+        formPreReg: v("cfgFormPreReg"), formCheckin: v("cfgFormCheckin"), deskForm: v("cfgDeskForm"), formOnSite: v("cfgFormOnSite"), formFeedback: v("cfgFormFeedback"), flowPdf: v("cfgFlowPdf"), feedbackAt: $("cfgFeedbackAt").value,
         pdfParticipant: v("cfgPdfParticipant"), pdfOrganiser: v("cfgPdfOrganiser"), pdfSpeaker: v("cfgPdfSpeaker"),
         certY: parseInt($("cfgCertY").value, 10) || 322, certSize: parseInt($("cfgCertSize").value, 10) || 34, certColor: $("cfgCertColor").value, expiryDate: $("cfgExpiry").value, certAttendedOnly: $("cfgAttendedOnly").checked, repoUrl: v("cfgRepoUrl"),
         sources: draftSources.map(s => ({ ...s, label: (s.label || "").trim(), url: (s.url || "").trim() }))
@@ -2474,9 +2515,10 @@ function toggleFullScreen() { if (!document.fullscreenElement) document.document
 function riseBars(c) { if (!c) return; try { c.resize(); c.reset(); c.update(); } catch (_) {} }                // restart the grow-from-the-axis animation
 function showFullscreenStats() { $("statsOverlay").style.display = "flex"; updateStats(); if (tlChart) { tlChart.resize(); } riseBars(fsChart); riseBars(tlChart); }
 /* the link carries the display settings too (sources, title, colours, pass-key hash), so a laptop that has never seen your Setup still shows real data, even without event-config.json */
-function liveLinkCfg() {                                               // short form: sheet IDs only, defaults left out
+function liveLinkCfg(full) {                                           // short form: sheet IDs only, defaults left out (full = team link: every form, no length cap)
     const c = eventConfig, o = { v: 2 }, def = DEFAULT_PROFILE;
-    const put = (k, key) => { const v = c[key]; if (v !== "" && v != null && v !== def[key] && !(typeof v === "string" && v.length > 120)) o[k] = v; };
+    const put = (k, key) => { const v = c[key]; if (v !== "" && v != null && v !== def[key] && (full || !(typeof v === "string" && v.length > 120))) o[k] = v; };
+    if (full) { put("fp", "formPreReg"); put("fc", "formCheckin"); put("fo", "formOnSite"); put("fl", "flowPdf"); put("fd", "deskForm"); put("vn", "venue"); put("ex", "expiryDate"); }
     put("t", "eventTitle"); put("d", "eventDate"); put("u", "uniName"); put("p", "primaryColor"); put("a", "autoSyncSec"); put("l", "license"); put("ff", "formFeedback"); put("fb", "feedbackOn"); put("fa", "feedbackAt"); put("lf", "liveFooter");
     if (c.liveBrand === false) o.b = 0; if (c.liveKeyHash) o.k = [c.liveKeySalt, c.liveKeyHash];
     o.s = (c.sources || []).filter(x => x.url && !/^(blob|data):/i.test(x.url)).map(x => { const m = String(x.url).match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/i), g = String(x.url).match(/[?&#]gid=(\d+)/); return [m && !/\/d\/e\//i.test(x.url) ? m[1] + (g ? "#" + g[1] : "") : x.url, x.role, x.present ? 1 : 0, x.label && x.label.length <= 24 ? x.label : ""]; });
@@ -2486,7 +2528,7 @@ function liveLinkDecode(c) {
     const o = JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g, "+").replace(/_/g, "/")))));
     if (o.v !== 2) return o;                                                                 // older long links
     const r = { sources: (o.s || []).map((x, i) => ({ id: "L" + i, label: x[3] || x[1], role: x[1], present: !!x[2], url: /^https?:/i.test(x[0]) ? x[0] : (x[0].split("#")[0] ? `https://docs.google.com/spreadsheets/d/${x[0].split("#")[0]}/edit${x[0].includes("#") ? "#gid=" + x[0].split("#")[1] : ""}` : "") })) };
-    [["t", "eventTitle"], ["d", "eventDate"], ["u", "uniName"], ["p", "primaryColor"], ["a", "autoSyncSec"], ["l", "license"], ["ff", "formFeedback"], ["fb", "feedbackOn"], ["fa", "feedbackAt"], ["lf", "liveFooter"]].forEach(([k, key]) => { if (o[k] != null) r[key] = o[k]; });
+    [["t", "eventTitle"], ["d", "eventDate"], ["u", "uniName"], ["p", "primaryColor"], ["a", "autoSyncSec"], ["l", "license"], ["ff", "formFeedback"], ["fb", "feedbackOn"], ["fa", "feedbackAt"], ["lf", "liveFooter"], ["fp", "formPreReg"], ["fc", "formCheckin"], ["fo", "formOnSite"], ["fl", "flowPdf"], ["fd", "deskForm"], ["vn", "venue"], ["ex", "expiryDate"]].forEach(([k, key]) => { if (o[k] != null) r[key] = o[k]; });
     if (o.b === 0) r.liveBrand = false; if (o.k) { r.liveKeySalt = o.k[0]; r.liveKeyHash = o.k[1]; } return r;
 }
 function hostedMatches() {                       // is the settings file on the server the same as what the admin has now? then the link needs no payload
@@ -2539,9 +2581,12 @@ async function renderFlowPages(target) {
     }
 }
 function renderFlowQr() {
-    const box = $("flowQrBox"), card = $("flowQr"), link = (eventConfig.flowPdf || "").trim(); box.innerHTML = "";
-    if (!link || !/^https?:/i.test(link) || !window.QRCodeStyling) { card.style.display = "none"; return; }   // an uploaded-only PDF has no public link to scan
-    card.style.display = ""; makeQr(pdfDirect(link), QR_STYLES.PROGRAM, 170).append(box);
+    const link = (eventConfig.flowPdf || "").trim(), ok = link && /^https?:/i.test(link) && window.QRCodeStyling;
+    [["flowQrBox", "flowQr"], ["flowQrBoxL", "flowQrL"]].forEach(([b, c]) => {
+        const box = $(b), card = $(c); box.innerHTML = "";
+        if (!ok) { card.style.display = "none"; return; }                       // an uploaded-only PDF has no public link to scan
+        card.style.display = ""; makeQr(pdfDirect(link), QR_STYLES.PROGRAM, Math.max(200, Math.min(300, Math.round(innerHeight * 0.3)))).append(box);
+    });
 }
 /* Download the programme as one stand-alone HTML flip-book (pages are embedded, works offline) */
 async function downloadFlowFlipbook() {
@@ -2926,7 +2971,10 @@ window.onload = async () => {
     if (!cloud && (PUBLIC || LIVE) && !hosted && (!local || liveStale())) {                       // settings carried inside the link
         try { const c = new URLSearchParams(location.search).get("c"); if (c) { cfgSrc = liveLinkDecode(c); cfgOrigin = "settings inside the link"; } } catch (e) { console.warn("bad link settings", e); }
     }
+    let teamApplied = false;
+    if (!cloud && !PUBLIC && !LIVE) { try { const t = new URLSearchParams(location.search).get("team"); if (t) { cfgSrc = liveLinkDecode(t); cfgOrigin = "team link"; teamApplied = true; } } catch (e) { console.warn("bad team link", e); } }
     eventConfig = normalizeConfig(cfgSrc || {});
+    if (teamApplied) { safeSet("prod_cms_config", eventConfig); try { history.replaceState(null, "", location.pathname); } catch (_) {} setTimeout(() => toast("Event setup loaded from the team link — you are now on the same event as your team. Press “Fetch Live URLs” to load the data.", "ok", 9000), 1200); }
     if (!cloud && !PUBLIC && !LIVE && !eventConfig.sources.length) { const found = await autoFindNearbyFiles(); if (found.length) { eventConfig.sources = found; safeSet("prod_cms_config", eventConfig); cfgOrigin += " + data files found in this folder"; toast(`Found ${found.length} data file${found.length === 1 ? "" : "s"} in this folder and added ${found.length === 1 ? "it" : "them"} as data sources.`, "ok", 6000); } }
     attendees = PUBLIC ? [] : loadAttendees();
     initCharts(); filterRole("All"); updateStats(); applyBranding();
