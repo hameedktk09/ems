@@ -295,7 +295,14 @@ footer a, footer strong { color: #155dfc; font-weight: 700; text-decoration: non
 /* ---------- PUBLIC DISPLAY: ?mode=live ---------- */
 body.live-mode .app-shell, body.live-mode #toasts { display: none !important; }
 body.live-mode:not(.live-admin) #statsOverlay .close-flow, body.live-mode #statsOverlay .btn-pd:not(#fbToggle), body.live-mode:not(.live-admin) #statsOverlay #fbToggle { display: none !important; }      /* "Show feedback QR + pie" and "✖ Close (Esc)" are for the organiser only */
-body.live-mode #statsOverlay #fbToggle { right: calc(3vw + 130px) !important; }
+body.live-mode #statsOverlay #fbToggle { right: auto !important; }
+/* top buttons sit in one row above the card, never on its edge, whatever the text length or zoom */
+#statsOverlay #fsBar { position: absolute; top: 10px; left: 3vw; right: 3vw; display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; z-index: 10000; pointer-events: none; }
+#statsOverlay #fsBar > button { position: static !important; pointer-events: auto; white-space: nowrap; line-height: 1.25; padding: 8px 16px; font-size: 13px; }
+#statsOverlay:not(.x) { padding-top: 62px; }
+body.live-mode #statsOverlay #fsBar { display: none; }
+body.live-mode.live-admin #statsOverlay #fsBar { display: flex; }
+body.live-mode.live-admin #statsOverlay { padding-top: 62px; }
 #liveGate { position: fixed; top: 14px; left: 14px; z-index: 10050; background: #fff; border-radius: 12px; padding: 14px; width: 250px; box-shadow: 0 10px 30px rgba(0,0,0,.35); font-family: inherit; }
 #liveGate .lg-t { font-weight: 800; color: var(--primary); margin-bottom: 8px; } #liveGate input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
 #liveGate button { width: 100%; margin-top: 8px; padding: 10px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } #lgMsg { color: #dc2626; font-size: 12.5px; margin-top: 6px; min-height: 16px; }
@@ -855,9 +862,11 @@ html.flow-pub #flowPub { display: flex; position: fixed; inset: 0; flex-directio
 <!-- FULLSCREEN ANALYTICS OVERLAY -->
 <button id="liveReopen" onclick="showFullscreenStats();this.style.display='none'">📺 Show live display</button>
 <div id="statsOverlay">
+    <div id="fsBar">
     <button class="btn-pd" onclick="openPublicDisplay()" title="Opens a read-only screen for the audience">📺 Public display ↗</button>
-    <button class="btn-pd" id="fbToggle" style="right: calc(3vw + 330px); background:#0b7285;" onclick="toggleFeedbackScreen()">📝 Show feedback QR + pie</button>
+    <button class="btn-pd" id="fbToggle" style="background:#0b7285;" onclick="toggleFeedbackScreen()">📝 Show feedback QR + pie</button>
     <button class="close-flow" onclick="closeStats()">✖ Close (Esc)</button>
+    </div>
     <div class="fs-stats-card">
         <div class="fs-head"><img id="fsLogo1" alt=""><div><h1 id="fsEventHeading" style="color:var(--primary); margin:0; font-size:clamp(1.5rem,2.6vw,2.8rem);">Live Symposium Analytics</h1><div id="fsSub" style="color:var(--gray); font-size:clamp(.8rem,1.1vw,1.2rem); margin-top:2px;"></div></div><img id="fsLogo2" alt=""><span class="fs-live">LIVE <span id="fsClock" style="font-variant-numeric:tabular-nums;"></span></span></div>
         <p id="fsCalculationLabel" style="color:var(--gray); font-size:clamp(1rem,1.6vw,1.8rem); margin:1vh 0; font-weight:700;"></p>
@@ -1104,6 +1113,7 @@ html.flow-pub #flowPub { display: flex; position: fixed; inset: 0; flex-directio
         </div>
 
         <div class="qr-colours" title="Choose how the QR codes are coloured (applies to every QR)">🎨 <select id="qrMode" onchange="qrColourChange()"><option value="multi">Multi-colour gradient</option><option value="one">One colour</option><option value="two">Two colours</option></select> <input type="color" id="qrC1" onchange="qrColourChange()" title="Main colour"> <input type="color" id="qrC2" onchange="qrColourChange()" title="Corner colour"></div>
+        <div id="qrSwatches" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px" title="Quick colours (one / two colour modes)"></div>
         <div class="qr-colours" title="Corner markers (the three big squares)">👁 Eye: ring <input type="color" id="qrE1" onchange="qrEyeChange()" title="Eye ring colour"> centre <input type="color" id="qrE2" onchange="qrEyeChange()" title="Eye centre colour"> <button class="btn btn-mini" onclick="qrEyeReset()" title="Back to automatic eye colours">↺</button></div>
         <div id="regModalQR" class="modal-qr-container"></div>
         <p id="modalUrlPreview" class="hint" style="word-break:break-all; margin:4px 0 10px;"></p>
@@ -1407,10 +1417,16 @@ function hexToHsl(hex) {
 
 /* --- IndexedDB for uploaded certificate templates (too big for localStorage) --- */
 const idb = {
-    db: null,
-    open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("cms_assets" + (EVENT_ID ? "_" + EVENT_ID : ""), 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
-    async op(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("files", mode); const rq = fn(tx.objectStore("files")); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); }); },
-    get(k) { return this.op("readonly", s => s.get(k)); }, set(k, v) { return this.op("readwrite", s => s.put(v, k)); }, del(k) { return this.op("readwrite", s => s.delete(k)); }
+    db: null, mem: {},                                                       // mem = fallback when the browser blocks / closes the database (private window, storage cleared…)
+    open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("cms_assets" + (EVENT_ID ? "_" + EVENT_ID : ""), 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => { const d = r.result; d.onclose = d.onversionchange = () => { this.db = null; try { d.close(); } catch (_) {} }; res(d); }; r.onerror = () => { this.db = null; rej(r.error); }; r.onblocked = () => { this.db = null; rej(new Error("blocked")); }; })); },
+    async _try(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { let tx; try { tx = db.transaction("files", mode); } catch (e) { return rej(e); } const rq = fn(tx.objectStore("files")); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error || new Error("aborted")); }); },
+    async op(mode, fn, k, v, kind) {
+        for (let n = 0; n < 2; n++) { try { return await this._try(mode, fn); } catch (e) { this.db = null; } }            // connection was closing → reopen and retry once
+        if (kind === "set") { this.mem[k] = v; return; } if (kind === "del") { delete this.mem[k]; return; } return this.mem[k];   // still failing → keep it in memory for this session
+    },
+    get(k) { return this.op("readonly", s => s.get(k), k, null, "get").then(r => r === undefined ? this.mem[k] : r); },
+    set(k, v) { delete this.mem[k]; return this.op("readwrite", s => s.put(v, k), k, v, "set"); },
+    del(k) { delete this.mem[k]; return this.op("readwrite", s => s.delete(k), k, null, "del"); }
 };
 
 /* ============================ state ============================ */
@@ -1911,10 +1927,24 @@ $("combinedDropdown").onchange = e => selectUser(e.target.value);
 /* QR codes: classic square modules, drawn as crisp vector (SVG = HD at any size).
    Colour: multi-colour linear gradient (default) · one plain colour · two plain colours (modules + corner squares) */
 let QR_PREF = Object.assign({ mode: "multi", c1: "#0f3d66", c2: "#b45309" }, safeGet("qr_pref", {}) || {});
+const QR_SWATCHES = [["Black", "#111111"], ["Brown", "#5c3a21"], ["Dark green", "#14532d"], ["Blue", "#0b4f8a"], ["Navy", "#1a237e"], ["Teal", "#0b6e6e"], ["Maroon", "#7f1d1d"], ["Dark orange", "#9a3412"], ["Slate", "#334155"]];
+function qrSafe(h) {                                  // every QR colour is kept dark enough to scan (light colours are darkened, hue kept)
+    if (!/^#[0-9a-f]{6}$/i.test(h || "")) return "#111111";
+    const n = parseInt(h.slice(1), 16); let R = n >> 16, G = (n >> 8) & 255, B = n & 255;
+    const L = (0.299 * R + 0.587 * G + 0.114 * B) / 255, MAX = 0.38;
+    if (L > MAX) { const k = MAX / L; R = Math.round(R * k); G = Math.round(G * k); B = Math.round(B * k); }
+    return "#" + ((1 << 24) | (R << 16) | (G << 8) | B).toString(16).slice(1);
+}
+let _swTurn = 0;
+function qrSwatch(hex) {
+    if (QR_PREF.mode === "multi") QR_PREF.mode = "one";
+    if (QR_PREF.mode === "two") { if (_swTurn++ % 2) QR_PREF.c2 = hex; else QR_PREF.c1 = hex; } else QR_PREF.c1 = hex;
+    delete QR_PREF.e1; delete QR_PREF.e2; qrRefreshAll();
+}
 function makeQr(data, style, size) {
-    const m = QR_PREF.mode, c1 = QR_PREF.c1, c2 = QR_PREF.c2;
-    const dots = m === "multi" ? { type: "square", gradient: { type: "linear", rotation: Math.PI / 4, colorStops: style.stops.map((c, i) => ({ offset: i / (style.stops.length - 1), color: c })) } } : { type: "square", color: c1 };
-    const eye = QR_PREF.e1 || (m === "multi" ? style.eye : m === "two" ? c2 : c1), eyeDot = QR_PREF.e2 || (m === "multi" ? style.eyeDot : m === "two" ? c2 : c1);
+    const m = QR_PREF.mode, c1 = qrSafe(QR_PREF.c1), c2 = qrSafe(QR_PREF.c2);
+    const dots = m === "multi" ? { type: "square", gradient: { type: "linear", rotation: Math.PI / 4, colorStops: style.stops.map((c, i) => ({ offset: i / (style.stops.length - 1), color: qrSafe(c) })) } } : { type: "square", color: c1 };
+    const eye = qrSafe(QR_PREF.e1 || (m === "multi" ? style.eye : m === "two" ? c2 : c1)), eyeDot = qrSafe(QR_PREF.e2 || (m === "multi" ? style.eyeDot : m === "two" ? c2 : c1));
     /* Drawn on a canvas at 2x+ resolution (HD): phone browsers can drop the corner squares of an inline SVG when several QRs share the page */
     const sc = Math.max(2, Math.ceil(window.devicePixelRatio || 1)), q = new QRCodeStyling({
         width: size * sc, height: size * sc, type: "canvas", data, margin: Math.round(size * sc * 0.07), qrOptions: { errorCorrectionLevel: "M" },
@@ -1926,7 +1956,7 @@ function makeQr(data, style, size) {
     return q;
 }
 function qrEyeColours(style) { const m = QR_PREF.mode; return [QR_PREF.e1 || (m === "multi" ? style.eye : m === "two" ? QR_PREF.c2 : QR_PREF.c1), QR_PREF.e2 || (m === "multi" ? style.eyeDot : m === "two" ? QR_PREF.c2 : QR_PREF.c1)]; }
-function qrEyeChange() { QR_PREF.e1 = $("qrE1").value; QR_PREF.e2 = $("qrE2").value; qrRefreshAll(); }
+function qrEyeChange() { QR_PREF.e1 = qrSafe($("qrE1").value); QR_PREF.e2 = qrSafe($("qrE2").value); qrRefreshAll(); }
 function qrEyeReset() { delete QR_PREF.e1; delete QR_PREF.e2; qrRefreshAll(); }
 function qrRefreshAll() {
     safeSet("qr_pref", QR_PREF); qrColourUi();
@@ -1938,13 +1968,15 @@ function qrRefreshAll() {
 function qrColourUi() {
     const m = $("qrMode"); if (!m) return;
     const ec = qrEyeColours(QR_STYLES[currentQrKey] || QR_STYLES["CHECK-IN"]); $("qrE1").value = ec[0]; $("qrE2").value = ec[1];
+    const sw = $("qrSwatches"); if (sw) { sw.style.display = QR_PREF.mode === "multi" ? "none" : "flex"; if (!sw.firstChild) sw.innerHTML = QR_SWATCHES.map(([n, h]) => `<button type="button" title="${n}" onclick="qrSwatch('${h}')" style="width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;background:${h};cursor:pointer;padding:0"></button>`).join(""); }
     m.value = QR_PREF.mode; $("qrC1").value = QR_PREF.c1; $("qrC2").value = QR_PREF.c2;
     $("qrC1").style.display = QR_PREF.mode === "multi" ? "none" : ""; $("qrC2").style.display = QR_PREF.mode === "two" ? "" : "none";
 }
 function qrColourChange() {
     QR_PREF.mode = $("qrMode").value; QR_PREF.c1 = $("qrC1").value; QR_PREF.c2 = $("qrC2").value;
     const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
-    if (QR_PREF.mode !== "multi" && (lum(QR_PREF.c1) > 0.6 || (QR_PREF.mode === "two" && lum(QR_PREF.c2) > 0.6))) toast("That colour is quite light — pick a darker one so phones can scan it.", "err");
+    const a1 = QR_PREF.c1, a2 = QR_PREF.c2; QR_PREF.c1 = qrSafe(a1); QR_PREF.c2 = qrSafe(a2);
+    if (QR_PREF.mode !== "multi" && (QR_PREF.c1 !== a1.toLowerCase() || QR_PREF.c2 !== a2.toLowerCase())) toast("That colour was too light to scan reliably, so it was darkened a little.", "info");
     qrRefreshAll();
 }
 /* Turn a share link into a direct-download link so scanning starts the PDF download */
